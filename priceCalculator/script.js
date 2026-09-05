@@ -140,6 +140,37 @@ function calculate() {
     resPerPercent.textContent = `₨ ${formatNumber(perPercent)}`;
     resFormula.textContent = `(₨${formatNumber(netPrice)} − ₨${formatNumber(shipping)}) ÷ 1000 ÷ 50 = ₨ ${formatNumber(perPercent)} /% `;
 
+    // Populate dedicated print report
+    const printDateTime = document.getElementById('printDateTime');
+    if (printDateTime) {
+        printDateTime.textContent = new Date().toLocaleString('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+        });
+    }
+    const printRateRef = document.getElementById('printRateRef');
+    if (printRateRef) printRateRef.textContent = `1 USD = ₨ ${formatNumber(rate)} PKR`;
+    const printUsdPrice = document.getElementById('printUsdPrice');
+    if (printUsdPrice) printUsdPrice.textContent = `$${formatNumber(usdPrice)} / MT`;
+    const printRate = document.getElementById('printRate');
+    if (printRate) printRate.textContent = `₨ ${formatNumber(rate)}`;
+    const printAmountPKR = document.getElementById('printAmountPKR');
+    if (printAmountPKR) printAmountPKR.textContent = `₨ ${formatNumber(amountPKR)}`;
+    const printBankCharges = document.getElementById('printBankCharges');
+    if (printBankCharges) printBankCharges.textContent = `₨ ${formatNumber(bankCharges)}`;
+    const printNetPrice = document.getElementById('printNetPrice');
+    if (printNetPrice) printNetPrice.textContent = `₨ ${formatNumber(netPrice)}`;
+    const printShipping = document.getElementById('printShipping');
+    if (printShipping) printShipping.textContent = `₨ ${formatNumber(shipping)}`;
+    const printAfterShipping = document.getElementById('printAfterShipping');
+    if (printAfterShipping) printAfterShipping.textContent = `₨ ${formatNumber(afterShipping)}`;
+    const printPerKG = document.getElementById('printPerKG');
+    if (printPerKG) printPerKG.textContent = `₨ ${formatNumber(perKG)} / KG`;
+    const printPerPercent = document.getElementById('printPerPercent');
+    if (printPerPercent) printPerPercent.textContent = `₨ ${formatNumber(perPercent)} / %`;
+    const printFormulaVal = document.getElementById('printFormulaVal');
+    if (printFormulaVal) printFormulaVal.textContent = `(₨${formatNumber(netPrice)} − ₨${formatNumber(shipping)}) ÷ 1000 ÷ 50 = ₨ ${formatNumber(perPercent)}`;
+
     // Show results
     resultPlaceholder.style.display = 'none';
     resultsContent.classList.remove('hidden');
@@ -156,6 +187,11 @@ function calculate() {
         const profitContract = isNaN(parseFloat(profitInput.value)) ? 1 : parseFloat(profitInput.value);
         tableSubtitle.textContent = `Per % Rate = ₨ ${formatNumber(perPercent)}`;
         percentRows.innerHTML = '';
+
+        const printMarginVal = document.getElementById('printMarginVal');
+        if (printMarginVal) printMarginVal.textContent = `${margin}%`;
+        const printContractVal = document.getElementById('printContractVal');
+        if (printContractVal) printContractVal.textContent = `${profitContract} MT (${formatNumber(profitContract * 1000)} KG)`;
 
         for (let p = 40; p <= 60; p++) {
             const saleRate = perPercent * p;
@@ -228,6 +264,22 @@ usdPriceInput.addEventListener('keydown', (e) => {
 exchangeRateInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') calculate();
 });
+
+// ─── Print Report ───────────────────────────────────────────
+function triggerPrint() {
+    if (resultsContent.classList.contains('hidden')) {
+        calculate();
+    }
+    if (!resultsContent.classList.contains('hidden')) {
+        window.print();
+    }
+}
+
+const btnPrint = document.getElementById('btnPrint');
+if (btnPrint) btnPrint.addEventListener('click', triggerPrint);
+
+const btnTablePrint = document.getElementById('btnTablePrint');
+if (btnTablePrint) btnTablePrint.addEventListener('click', triggerPrint);
 
 // ─── Init ───────────────────────────────────────────────────
 fetchExchangeRate();

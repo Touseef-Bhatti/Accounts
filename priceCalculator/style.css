@@ -898,3 +898,365 @@ input[type="number"] {
         font-size: 0.78rem;
     }
 }
+
+/* ═══════════════════════════════════════════
+   Action Buttons (Header & Table)
+   ═══════════════════════════════════════════ */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.table-header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 100px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font);
+    white-space: nowrap;
+}
+
+.btn-action:hover {
+    border-color: var(--accent-primary);
+    background: var(--bg-card-hover);
+    color: var(--accent-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+}
+
+.btn-back {
+    color: var(--accent-primary);
+}
+
+.btn-print {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #ffffff !important;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+}
+
+.btn-print:hover {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+.btn-print-table {
+    padding: 0.32rem 0.75rem;
+    font-size: 0.75rem;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #ffffff !important;
+    border-color: transparent;
+}
+
+.btn-print-table:hover {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    color: #ffffff !important;
+}
+
+/* ═══════════════════════════════════════════
+   Organized Print & PDF Format
+   ═══════════════════════════════════════════ */
+.print-only-report {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: portrait;
+        margin: 5mm 8mm;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 8pt !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    * {
+        box-sizing: border-box !important;
+    }
+
+    .bg-grid,
+    .glow,
+    .btn-action,
+    .header,
+    .card-grid,
+    .footer,
+    .table-controls-bar,
+    .table-header-actions,
+    .result-placeholder {
+        display: none !important;
+    }
+
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    .print-only-report {
+        display: block !important;
+        margin-bottom: 0.35rem;
+    }
+
+    .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 0.25rem;
+        border-bottom: 2px solid #0f172a;
+        margin-bottom: 0.35rem;
+    }
+
+    .print-company {
+        font-size: 13pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 0.1rem;
+        line-height: 1.15;
+    }
+
+    .print-doc-title {
+        font-size: 8pt;
+        color: #475569;
+        font-weight: 600;
+        margin: 0;
+        line-height: 1.1;
+    }
+
+    .print-meta-block {
+        text-align: right;
+        font-size: 7.5pt;
+        color: #334155;
+        line-height: 1.35;
+    }
+
+    .print-summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0.35rem;
+    }
+
+    .print-summary-table td {
+        padding: 0.25rem 0.5rem;
+        border: 1px solid #cbd5e1;
+        line-height: 1.25;
+        vertical-align: middle;
+    }
+
+    .print-lbl {
+        background: #f8fafc !important;
+        color: #475569;
+        font-weight: 600;
+        font-size: 7pt;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        width: 15%;
+    }
+
+    .print-val {
+        color: #0f172a !important;
+        font-weight: 800 !important;
+        font-size: 10.5pt !important;
+        width: 18.33%;
+        font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .highlight-lbl {
+        background: #ecfdf5 !important;
+        color: #065f46 !important;
+        font-weight: 700;
+    }
+
+    .highlight-val {
+        background: #f0fdf4 !important;
+        color: #047857 !important;
+        font-weight: 900 !important;
+        font-size: 11.5pt !important;
+    }
+
+    .print-params-box {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 1.25rem;
+        padding: 0.3rem 0.6rem;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 3px;
+        margin-bottom: 0.35rem;
+        line-height: 1.2;
+    }
+
+    .print-param-item {
+        white-space: nowrap;
+        font-size: 8pt;
+    }
+
+    .print-param-formula {
+        margin-left: auto;
+        white-space: nowrap;
+    }
+
+    .param-name {
+        font-weight: 700;
+        color: #334155;
+        margin-right: 0.25rem;
+    }
+
+    .param-value {
+        font-weight: 800;
+        color: #4338ca !important;
+        font-size: 10pt !important;
+        margin-right: 0.35rem;
+    }
+
+    .param-note {
+        font-size: 7pt;
+        color: #64748b;
+        font-style: italic;
+    }
+
+    .font-mono {
+        font-family: monospace;
+        font-size: 7.5pt;
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .print-table-heading {
+        font-size: 8.5pt;
+        font-weight: 800;
+        color: #0f172a;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0.2rem 0 0.25rem;
+        padding-bottom: 0.15rem;
+        border-bottom: 1.5px solid #cbd5e1;
+    }
+
+    .card-table {
+        margin-top: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        display: block !important;
+        animation: none !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    .card-table .card-header {
+        display: none !important;
+    }
+
+    .table-wrapper {
+        border: 1px solid #94a3b8 !important;
+        border-radius: 3px !important;
+        overflow: visible !important;
+    }
+
+    .percent-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+    }
+
+    .percent-table th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        padding: 0.32rem 0.55rem !important;
+        border-bottom: 1.5px solid #64748b !important;
+        font-weight: 700 !important;
+        font-size: 9.5pt !important;
+        line-height: 1.25 !important;
+    }
+
+    .percent-table td {
+        padding: 0.26rem 0.55rem !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+        font-size: 10.5pt !important;
+        line-height: 1.25 !important;
+    }
+
+    .percent-table td.amount-cell {
+        font-size: 11.5pt !important;
+        font-weight: 800 !important;
+    }
+
+    .pct-badge {
+        background: #e0e7ff !important;
+        color: #3730a3 !important;
+        font-weight: 800 !important;
+        padding: 0.1rem 0.45rem !important;
+        font-size: 9.5pt !important;
+        border-radius: 3px !important;
+        line-height: 1.2 !important;
+    }
+
+    .purchase-cell {
+        color: #be185d !important;
+        font-weight: 800 !important;
+        font-size: 11.5pt !important;
+    }
+
+    .profit-cell {
+        color: #b45309 !important;
+        font-weight: 800 !important;
+        font-size: 11.5pt !important;
+    }
+
+    .percent-table tbody tr.row-highlight {
+        background: #dcfce7 !important;
+    }
+
+    .percent-table tbody tr.row-highlight td {
+        color: #065f46 !important;
+        font-weight: 900 !important;
+        font-size: 11.5pt !important;
+    }
+
+    .percent-table tbody tr.row-highlight .amount-cell,
+    .percent-table tbody tr.row-highlight .purchase-cell,
+    .percent-table tbody tr.row-highlight .profit-cell {
+        font-size: 12pt !important;
+        font-weight: 900 !important;
+    }
+
+    .percent-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+}
+
