@@ -281,5 +281,44 @@ if (btnPrint) btnPrint.addEventListener('click', triggerPrint);
 const btnTablePrint = document.getElementById('btnTablePrint');
 if (btnTablePrint) btnTablePrint.addEventListener('click', triggerPrint);
 
+// ─── Back to Documents Navigation ───────────────────────────
+function initBackToDocuments() {
+    const btnBack = document.getElementById('btnBackToDocs') || document.querySelector('.btn-back');
+    if (!btnBack) return;
+
+    if (window.location.protocol === 'file:') {
+        // When opened directly as a file (file:///), relative links to ../index.php
+        // open the PHP file as plain text because browsers do not have a PHP runtime.
+        // Direct the user to the local web server where PHP executes properly.
+        let targetUrl = 'http://localhost:8082/index.php';
+        btnBack.href = targetUrl;
+
+        // Auto-detect responsive local port (8082, 8080, 80) in background
+        const ports = [8082, 8080, 80];
+        (async () => {
+            for (const port of ports) {
+                try {
+                    const ctrl = new AbortController();
+                    const tid = setTimeout(() => ctrl.abort(), 600);
+                    await fetch(`http://localhost:${port}/favicon.ico`, { mode: 'no-cors', signal: ctrl.signal });
+                    clearTimeout(tid);
+                    targetUrl = `http://localhost:${port}/index.php`;
+                    btnBack.href = targetUrl;
+                    break;
+                } catch (e) {
+                    // Try next port
+                }
+            }
+        })();
+
+        btnBack.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = btnBack.href || targetUrl;
+        });
+    }
+}
+
 // ─── Init ───────────────────────────────────────────────────
+initBackToDocuments();
 fetchExchangeRate();
+

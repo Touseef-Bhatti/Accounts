@@ -28,7 +28,7 @@ function layout_header(string $title, string $active = ''): void
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item">
-                    <a class="btn btn-sm btn-light text-primary d-inline-flex align-items-center gap-1 my-1 my-lg-0 fw-semibold shadow-sm" href="<?= e(base_url('priceCalculator/index.html')) ?>">
+                    <a class="btn btn-sm btn-light text-primary d-inline-flex align-items-center gap-1 my-1 my-lg-0 fw-semibold shadow-sm" href="<?= e(base_url('priceCalculator/index.php')) ?>">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="16" y1="18" x2="16" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/><line x1="8" y1="18" x2="8" y2="18.01"/></svg>
                         Calculator
                     </a>
