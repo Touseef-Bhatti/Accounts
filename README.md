@@ -9,7 +9,18 @@ PHP web application for **Bhatti Trader** and **Bhatti Chemicals Industry** to c
 
 Features: OTP email login, MySQL storage, field suggestions, company logos, PDF download, Docker & shared hosting support.
 
-## Quick start (Docker)
+## Docker Desktop (isolated local setup)
+
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File .\docker-desktop.ps1 up`.
+This starts the app, a fresh MySQL database, MailHog, and phpMyAdmin in the
+`bhatti-accounts-desktop` project with separate volumes and localhost ports.
+See [DOCKER-DESKTOP.md](DOCKER-DESKTOP.md) for URLs, credentials, and management commands.
+
+## Legacy Docker configuration
+
+The instructions below describe the original configuration. For the isolated Docker
+Desktop setup, use the guide above; the original Compose file references an existing
+external database volume.
 
 1. Copy environment file:
    ```bash
@@ -52,6 +63,27 @@ OTP messages are sent to MailHog automatically when using Docker. Open http://lo
 7. Use the site via `login.php`.
 
 ## Workflow
+
+### Admin management
+
+Open **Settings > Admin Settings** to create an admin with a name, email, and password,
+reset an admin's password, or confirm deletion. All active administrators have access
+to both companies and settings. Passwords require at least 8 characters and are stored
+as hashes. New admins use the existing password-and-email-OTP login flow.
+
+Resetting a password or deleting an admin revokes their sessions and pending OTPs.
+You cannot delete your own account. Deleted logins stay disabled when the installer
+runs again; creating the same email explicitly restores access with the new password.
+
+Run the management integration checks in the isolated local stack:
+
+```powershell
+docker --context desktop-linux compose --project-name bhatti-accounts-desktop --env-file docker/.env.desktop -f compose.desktop.yml exec web php tests/admin-settings.php
+```
+
+The check creates temporary admin accounts and removes them when finished.
+
+### Document workflow
 
 1. **Login** — OTP email to authorized addresses only.  
 2. **Select company** — Bhatti Trader or Bhatti Chemicals Industry.  

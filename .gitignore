@@ -1,4 +1,5 @@
 /.env
+/docker/.env.desktop
 /.env.example
 /uploads/logos/*
 !/uploads/logos/.gitkeep

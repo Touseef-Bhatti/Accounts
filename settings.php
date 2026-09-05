@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (isset($_POST['update_offsets'])) {
-        $docTypes = ['proforma', 'commercial', 'packing', 'contract', 'gate_pass'];
+        $docTypes = ['draft', 'proforma', 'commercial', 'packing', 'contract', 'gate_pass'];
         foreach ($docTypes as $docType) {
             $offsetVal = trim($_POST['pdf_top_offset_' . $docType] ?? '40');
             AccountRepository::setSetting($accountId, 'pdf_top_offset_' . $docType, $offsetVal);
@@ -71,11 +71,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'PDF print top offsets updated successfully.';
         $accounts = AccountRepository::all();
     }
+
+    if (isset($_POST['update_invoice_certification'])) {
+        $certificationText = trim((string) ($_POST['invoice_certification_text'] ?? ''));
+        AccountRepository::setSetting($accountId, 'invoice_certification_text', $certificationText);
+        $message = 'Invoice certification text updated successfully.';
+        $accounts = AccountRepository::all();
+    }
 }
 
 layout_header('Settings');
 ?>
-<h1 class="h4 mb-4">Company Settings & Logo</h1>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <h1 class="h4 mb-0">Company Settings & Logo</h1>
+    <a href="<?= e(base_url('admin-settings.php')) ?>" class="btn btn-outline-primary">Admin Settings</a>
+</div>
 <?php if ($message): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
 
@@ -131,6 +141,20 @@ layout_header('Settings');
                     <button type="submit" class="btn btn-primary mt-3">Save Company Details</button>
                 </form>
                 <hr class="my-4">
+                <h5 class="h6 mb-3 text-primary fw-semibold">Invoice Certification Text</h5>
+                <form method="post">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="account_id" value="<?= (int)$acc['id'] ?>">
+                    <input type="hidden" name="update_invoice_certification" value="1">
+                    <?php
+                    $certificationDefault = "CERTIFIED THAT ALL GOODS ARE PAKISTAN ORIGIN.\nSHIPPING MARKS: AS ADDRESS.\nCERTIFIED THAT THE GOODS ARE PROCESSED BY {COMPANY_NAME}.";
+                    $certificationValue = App\AccountRepository::getSetting((int)$acc['id'], 'invoice_certification_text', $certificationDefault);
+                    ?>
+                    <textarea name="invoice_certification_text" class="form-control text-uppercase" rows="4"><?= e(strtoupper((string) $certificationValue)) ?></textarea>
+                    <div class="form-text">Use {COMPANY_NAME} where the company name should appear.</div>
+                    <button type="submit" class="btn btn-secondary btn-sm mt-3">Save Certification Text</button>
+                </form>
+                <hr class="my-4">
                 <h5 class="h6 mb-3 text-primary fw-semibold"><i class="bi bi-printer"></i> PDF Print Top Offsets (mm)</h5>
                 <form method="post">
                     <?= csrf_field() ?>
@@ -138,6 +162,13 @@ layout_header('Settings');
                     <input type="hidden" name="update_offsets" value="1">
                     <p class="text-muted small mb-3">Adjust the top margin to skip the pre-printed letterhead area. Set to 0 if printing on plain paper.</p>
                     <div class="row g-3">
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label small">Draft Invoice</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="pdf_top_offset_draft" class="form-control" min="0" max="250" value="<?= (int)App\AccountRepository::getTopOffset((int)$acc['id'], 'draft') ?>" required>
+                                <span class="input-group-text">mm</span>
+                            </div>
+                        </div>
                         <div class="col-md-4 col-sm-6">
                             <label class="form-label small">Proforma Invoice</label>
                             <div class="input-group input-group-sm">

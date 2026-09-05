@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'credentials') {
         $email = strtolower(trim($_POST['email'] ?? ''));
-        $password = trim($_POST['password'] ?? '');
+        $password = (string) ($_POST['password'] ?? '');
         if (Auth::isRateLimited($email)) {
             $error = "Too many login attempts. Please wait or contact admin via WhatsApp: <a href=\"https://wa.me/{$whatsappNumber}\" target=\"_blank\" rel=\"noopener\">{$whatsappNumber}</a>";
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {

@@ -45,14 +45,6 @@ function envStandalone(string $key, mixed $default = null): mixed
 
 loadEnvStandalone(__DIR__ . '/.env');
 
-$appEnv = envStandalone('APP_ENV', 'local');
-$appAllowInstall = filter_var(envStandalone('APP_ALLOW_INSTALL', true), FILTER_VALIDATE_BOOLEAN);
-
-if ($appEnv === 'production' && !$appAllowInstall) {
-    http_response_code(403);
-    die('Installer is disabled in production.');
-}
-
 header('Content-Type: text/html; charset=utf-8');
 
 $messages = [];
@@ -163,7 +155,7 @@ CREATE TABLE IF NOT EXISTS document_sets (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     account_id INT UNSIGNED NOT NULL,
     reference_no VARCHAR(64) NOT NULL,
-    doc_type ENUM('proforma','commercial','packing','contract','gate_pass') DEFAULT 'proforma',
+    doc_type ENUM('proforma','commercial','packing','contract','gate_pass','draft') DEFAULT 'proforma',
     status ENUM('draft','completed') DEFAULT 'draft',
     created_by_email VARCHAR(255) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -184,6 +176,8 @@ CREATE TABLE IF NOT EXISTS proforma_invoices (
     exporter_address TEXT,
     buyer_name VARCHAR(255) NOT NULL,
     buyer_address TEXT,
+    buyer_tel VARCHAR(128) DEFAULT NULL,
+    buyer_fax VARCHAR(128) DEFAULT NULL,
     consignee_name VARCHAR(255) DEFAULT NULL,
     consignee_address TEXT,
     notify_party TEXT,
@@ -198,6 +192,9 @@ CREATE TABLE IF NOT EXISTS proforma_invoices (
     subtotal DECIMAL(15,2) DEFAULT 0,
     freight DECIMAL(15,2) DEFAULT 0,
     insurance DECIMAL(15,2) DEFAULT 0,
+    discount DECIMAL(15,2) DEFAULT 0,
+    gst_rate DECIMAL(5,2) DEFAULT 0,
+    gst_amount DECIMAL(15,2) DEFAULT 0,
     total DECIMAL(15,2) DEFAULT 0,
     bank_details TEXT,
     remarks TEXT,
@@ -298,12 +295,13 @@ SQL, 'export_contracts');
 CREATE TABLE IF NOT EXISTS line_items (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     document_set_id INT UNSIGNED NOT NULL,
-    doc_type ENUM('proforma','commercial','packing','gate_pass') NOT NULL,
+    doc_type ENUM('proforma','commercial','packing','gate_pass','draft') NOT NULL,
     sort_order INT DEFAULT 0,
     description TEXT NOT NULL,
     hs_code VARCHAR(32) DEFAULT NULL,
     quantity DECIMAL(15,3) DEFAULT 0,
     unit VARCHAR(32) DEFAULT 'MT',
+    bags INT UNSIGNED DEFAULT NULL,
     unit_price DECIMAL(15,4) DEFAULT 0,
     amount DECIMAL(15,2) DEFAULT 0,
     packages INT DEFAULT NULL,
@@ -368,10 +366,16 @@ SQL, 'app_settings');
         if (tableExistsStandalone($pdo, 'document_sets') && !columnExistsStandalone($pdo, 'document_sets', 'doc_type')) {
             $pdo->exec(
                 "ALTER TABLE document_sets ADD COLUMN doc_type
-                 ENUM('proforma','commercial','packing','contract','gate_pass')
+                 ENUM('proforma','commercial','packing','contract','gate_pass','draft')
                  NOT NULL DEFAULT 'proforma' AFTER reference_no"
             );
             $messages[] = 'OK: Added doc_type to document_sets';
+        } elseif (tableExistsStandalone($pdo, 'document_sets')) {
+            $pdo->exec(
+                "ALTER TABLE document_sets MODIFY COLUMN doc_type
+                 ENUM('proforma','commercial','packing','contract','gate_pass','draft')
+                 NOT NULL DEFAULT 'proforma'"
+            );
         }
 
         if (tableExistsStandalone($pdo, 'line_items')) {
@@ -382,9 +386,18 @@ SQL, 'app_settings');
             try {
                 $pdo->exec(
                     "ALTER TABLE line_items MODIFY COLUMN doc_type
-                     ENUM('proforma','commercial','packing','gate_pass') NOT NULL"
+                     ENUM('proforma','commercial','packing','gate_pass','draft') NOT NULL"
                 );
             } catch (PDOException) {
+            }
+        }
+
+        if (tableExistsStandalone($pdo, 'proforma_invoices')) {
+            foreach (['buyer_tel', 'buyer_fax'] as $column) {
+                if (!columnExistsStandalone($pdo, 'proforma_invoices', $column)) {
+                    $pdo->exec("ALTER TABLE proforma_invoices ADD COLUMN {$column} VARCHAR(128) DEFAULT NULL AFTER buyer_address");
+                    $messages[] = "OK: Added {$column} to proforma_invoices";
+                }
             }
         }
 

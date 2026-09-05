@@ -18,7 +18,7 @@ class DocumentRepository
 
 {
 
-    public const DOC_TYPES = ['proforma', 'commercial', 'packing', 'contract', 'gate_pass'];
+    public const DOC_TYPES = ['draft', 'proforma', 'commercial', 'packing', 'contract', 'gate_pass'];
 
 
 
@@ -38,16 +38,12 @@ class DocumentRepository
 
         return match ($type) {
 
+            'draft' => 'Draft Invoice',
             'proforma' => 'Proforma Invoice',
-
             'commercial' => 'Commercial Invoice',
-
             'packing' => 'Packing List',
-
             'contract' => 'Export Contract',
-
             'gate_pass' => 'Gate Pass',
-
             default => ucfirst(str_replace('_', ' ', $type)),
 
         };
@@ -304,7 +300,7 @@ class DocumentRepository
 
         }
 
-        foreach (['proforma', 'commercial', 'packing', 'contract', 'gate_pass'] as $type) {
+        foreach (['draft', 'proforma', 'commercial', 'packing', 'contract', 'gate_pass'] as $type) {
 
             $key = $type === 'gate_pass' ? 'gate_pass' : $type;
 
@@ -340,11 +336,31 @@ class DocumentRepository
 
         }
 
+        if ($docType === 'draft') {
+            $doc = DraftInvoice::calculate($doc, $lineItems);
+            foreach ($lineItems as &$line) {
+                if (($line['amount'] ?? '') === '') {
+                    $line['amount'] = DraftInvoice::calculatedLineAmount($line) ?? '';
+                }
+            }
+            unset($line);
+        } elseif ($docType === 'proforma') {
+            $doc = ProformaInvoice::calculate($doc, $lineItems);
+            foreach ($lineItems as &$line) {
+                if (($line['amount'] ?? '') === '') {
+                    $line['amount'] = ProformaInvoice::calculatedLineAmount($line) ?? '';
+                }
+            }
+            unset($line);
+        }
+
         self::setDocType($setId, $docType);
 
 
 
         match ($docType) {
+
+            'draft' => self::saveProforma($setId, $doc),
 
             'proforma' => self::saveProforma($setId, $doc),
 
@@ -384,7 +400,7 @@ class DocumentRepository
 
                 document_set_id, invoice_no, invoice_date, validity_date,
 
-                exporter_name, exporter_address, buyer_name, buyer_address,
+                exporter_name, exporter_address, buyer_name, buyer_address, buyer_tel, buyer_fax,
 
                 consignee_name, consignee_address, notify_party,
 
@@ -392,9 +408,9 @@ class DocumentRepository
 
                 incoterms, payment_terms, shipping_marks, currency,
 
-                subtotal, freight, insurance, total, bank_details, remarks
+                subtotal, freight, insurance, total, bank_details, remarks, discount, gst_rate, gst_amount
 
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
 
         )->execute([
 
@@ -414,13 +430,17 @@ class DocumentRepository
 
             $d['buyer_address'] ?? '',
 
+            $d['buyer_tel'] ?? null,
+
+            $d['buyer_fax'] ?? null,
+
             $d['consignee_name'] ?? null,
 
             $d['consignee_address'] ?? null,
 
             $d['notify_party'] ?? null,
 
-            $d['country_origin'] ?? 'Pakistan',
+            $d['country_origin'] ?? '',
 
             $d['country_destination'] ?? '',
 
@@ -428,7 +448,7 @@ class DocumentRepository
 
             $d['port_discharge'] ?? '',
 
-            $d['incoterms'] ?? 'FOB',
+            $d['incoterms'] ?? '',
 
             $d['payment_terms'] ?? '',
 
@@ -447,6 +467,10 @@ class DocumentRepository
             $d['bank_details'] ?? '',
 
             $d['remarks'] ?? null,
+
+            $d['discount'] ?? 0,
+            $d['gst_rate'] ?? 0,
+            $d['gst_amount'] ?? 0,
 
         ]);
 
@@ -761,9 +785,9 @@ class DocumentRepository
 
                     document_set_id, doc_type, sort_order, description, hs_code,
 
-                    quantity, unit, unit_price, amount, packages, gross_kg, net_kg, dimensions, remarks
+                    quantity, unit, unit_price, amount, packages, gross_kg, net_kg, dimensions, bags, remarks
 
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
 
             );
 
@@ -775,9 +799,9 @@ class DocumentRepository
 
                     document_set_id, doc_type, sort_order, description, hs_code,
 
-                    quantity, unit, unit_price, amount, packages, gross_kg, net_kg, dimensions
+                    quantity, unit, unit_price, amount, packages, gross_kg, net_kg, dimensions, bags
 
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
 
             );
 
@@ -792,8 +816,22 @@ class DocumentRepository
 
             }
 
+            if ($docType === 'draft' && DraftInvoice::calculatedLineAmount($item) === null) {
+
+                continue;
+
+            }
+
+            if ($docType === 'proforma' && ProformaInvoice::calculatedLineAmount($item) === null) {
+
+                continue;
+
+            }
+
             // Normalize numeric fields (like quantity, unit_price, amount)
-            $quantity = isset($item['quantity']) ? (float) str_replace(',', '', (string) $item['quantity']) : 0;
+            $quantity = isset($item['quantity']) && $item['quantity'] !== ''
+                ? (float) str_replace(',', '', (string) $item['quantity'])
+                : null;
             $unitPrice = isset($item['unit_price']) ? (float) str_replace(',', '', (string) $item['unit_price']) : 0;
             $amount = isset($item['amount']) ? (float) str_replace(',', '', (string) $item['amount']) : 0;
             
@@ -808,6 +846,8 @@ class DocumentRepository
                 $item['packages'] ?? null, $item['gross_kg'] ?? null, $item['net_kg'] ?? null,
 
                 $item['dimensions'] ?? null,
+
+                isset($item['bags']) && $item['bags'] !== '' ? max(0, (int) $item['bags']) : null,
 
             ];
 
@@ -988,6 +1028,8 @@ class DocumentRepository
             'gate_pass' => self::getGatePass($setId),
 
             'lines_proforma' => self::getLineItems($setId, 'proforma'),
+
+            'lines_draft' => self::getLineItems($setId, 'draft'),
 
             'lines_commercial' => self::getLineItems($setId, 'commercial'),
 

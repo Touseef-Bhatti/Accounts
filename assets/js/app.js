@@ -11,11 +11,15 @@
 
   // Line item calculations
   function recalcRow(row) {
-    const qty = parseFloat(row.querySelector('.qty')?.value) || 0;
+    const unit = row.querySelector('[name$="[unit]"]')?.value || '';
+    const qtyInput = row.querySelector('.qty');
+    const bagsInput = row.querySelector('[name$="[bags]"]');
+    const basisInput = unit.toLowerCase() === '25kg bag' ? bagsInput : qtyInput;
+    const basisValue = basisInput?.value ?? '';
     const price = parseFloat(row.querySelector('.price')?.value) || 0;
     const amount = row.querySelector('.amount');
     if (amount && !amount.dataset.manual) {
-      amount.value = (qty * price).toFixed(2);
+      amount.value = basisValue === '' ? '' : ((parseFloat(basisValue) || 0) * price).toFixed(2);
     }
   }
 
@@ -32,6 +36,11 @@
     totalValueInput.value = total.toFixed(2);
   }
 
+  function numericValue(input) {
+    if (!input || input.disabled) return 0;
+    return parseFloat(String(input.value || '').replace(/,/g, '')) || 0;
+  }
+
   function recalcTotals() {
     const table = document.querySelector('.line-items');
     if (table) {
@@ -40,6 +49,8 @@
         let subtotal = 0;
         table.querySelectorAll('tbody tr').forEach((row) => {
           recalcRow(row);
+          if (type === 'proforma' && !row.querySelector('[name$="[description]"]')?.value.trim()) return;
+          if (type === 'proforma' && !row.querySelector('.amount')?.value) return;
           subtotal += parseFloat(row.querySelector('.amount')?.value) || 0;
         });
 
@@ -47,7 +58,6 @@
         if (type === 'proforma') {
           subtotalInput = document.getElementById('pi_subtotal') || document.querySelector('input[name="pi[subtotal]"]');
           freightInput = document.querySelector('input[name="pi[freight]"]');
-          insuranceInput = document.querySelector('input[name="pi[insurance]"]');
           totalInput = document.getElementById('pi_total') || document.querySelector('input[name="pi[total]"]');
         } else if (type === 'commercial') {
           subtotalInput = document.querySelector('input[name="ci[subtotal]"]');
@@ -60,9 +70,18 @@
           subtotalInput.value = subtotal.toFixed(2);
         }
 
-        const freight = parseFloat(freightInput?.value) || 0;
-        const insurance = parseFloat(insuranceInput?.value) || 0;
-        const grandTotal = subtotal + freight + insurance;
+        const freight = numericValue(freightInput);
+        const insurance = numericValue(insuranceInput);
+        let grandTotal = subtotal + freight + insurance;
+        if (type === 'proforma') {
+          const discount = Math.round(Math.max(0, numericValue(document.querySelector('input[name="pi[discount]"]'))) * 100) / 100;
+          const gstRate = Math.round(Math.min(100, Math.max(0, numericValue(document.querySelector('input[name="pi[gst_rate]"]')))) * 100) / 100;
+          const taxable = Math.max(0, subtotal - discount);
+          const gstAmount = Math.round((taxable * gstRate / 100 + Number.EPSILON) * 100) / 100;
+          const gstInput = document.getElementById('pi_gst_amount');
+          if (gstInput) gstInput.value = gstAmount.toFixed(2);
+          grandTotal = taxable + freight + gstAmount;
+        }
 
         if (totalInput) {
           totalInput.value = grandTotal.toFixed(2);
@@ -128,7 +147,7 @@
   }
 
   document.addEventListener('input', (e) => {
-    if (e.target.matches('.qty, .price')) {
+    if (e.target.matches('.qty, .price, [name$="[bags]"], [name$="[unit]"]')) {
       const row = e.target.closest('tr');
       if (row) recalcRow(row);
       recalcTotals();
@@ -137,7 +156,7 @@
       e.target.dataset.manual = '1';
       recalcTotals();
     }
-    if (e.target.matches('input[name$="[freight]"], input[name$="[insurance]"]')) {
+    if (e.target.matches('input[name$="[freight]"], input[name$="[insurance]"], input[name="pi[discount]"], input[name="pi[gst_rate]"]')) {
       recalcTotals();
     }
     // Contract form inputs
@@ -151,11 +170,29 @@
     }
   });
 
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('[name$="[unit]"]')) {
+      const row = e.target.closest('tr');
+      if (row) recalcRow(row);
+      recalcTotals();
+    }
+  });
+
   document.querySelectorAll('.line-items').forEach((table) => {
     table.addEventListener('input', () => recalcTotals());
   });
 
   // Run on page load / ready
+  document.querySelectorAll('.line-items[data-type="proforma"] .amount').forEach((input) => {
+    const row = input.closest('tr');
+    const unit = row.querySelector('[name$="[unit]"]')?.value || '';
+    const basisInput = unit.toLowerCase() === '25kg bag' ? row.querySelector('[name$="[bags]"]') : row.querySelector('.qty');
+    const basisValue = basisInput?.value ?? '';
+    if (basisValue !== '') {
+      const calculated = (parseFloat(basisValue) || 0) * (parseFloat(row.querySelector('.price')?.value) || 0);
+      if (input.value !== '' && Number(input.value).toFixed(2) !== calculated.toFixed(2)) input.dataset.manual = '1';
+    }
+  });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', recalcTotals);
   } else {
@@ -167,8 +204,9 @@
     proforma: `<tr>
       <td><input name="lines_proforma[][description]" class="form-control form-control-sm suggest" data-field="line_description"></td>
       <td><input name="lines_proforma[][hs_code]" class="form-control form-control-sm suggest" data-field="line_hs_code"></td>
+      <td><input name="lines_proforma[][bags]" type="number" min="0" step="1" class="form-control form-control-sm" aria-label="BAGs"></td>
       <td><input name="lines_proforma[][quantity]" type="number" step="0.001" class="form-control form-control-sm qty"></td>
-      <td><select name="lines_proforma[][unit]" class="form-select form-select-sm"><option value="MT">MT</option><option value="KG">KG</option></select></td>
+      <td class="unit-cell"><select name="lines_proforma[][unit]" class="form-select form-select-sm"><option value="MT">MT</option><option value="KG">KG</option><option value="25KG Bag">25KG Bag</option></select></td>
       <td><input name="lines_proforma[][unit_price]" type="number" step="0.0001" class="form-control form-control-sm price"></td>
       <td><input name="lines_proforma[][amount]" type="number" step="0.01" class="form-control form-control-sm amount"></td>
       <td><button type="button" class="btn btn-sm btn-outline-danger rm-row">×</button></td>
@@ -200,6 +238,41 @@
   };
 
   document.addEventListener('click', (e) => {
+    const shippingButton = e.target.closest('.toggle-shipping');
+    if (shippingButton) {
+      const field = shippingButton.dataset.field;
+      const panel = document.getElementById(`pi_shipping_${field}`);
+      const addButton = document.querySelector(`.toggle-shipping[aria-controls="pi_shipping_${field}"]`);
+      if (panel && addButton) {
+        const show = panel.hidden;
+        panel.hidden = !show;
+        addButton.hidden = show;
+        addButton.setAttribute('aria-expanded', String(show));
+        panel.querySelectorAll('input, select').forEach((input) => {
+          input.disabled = !show;
+        });
+        if (show) panel.querySelector('input, select')?.focus();
+        else addButton.focus();
+      }
+    }
+    const amountButton = e.target.closest('.toggle-amount');
+    if (amountButton) {
+      const field = amountButton.dataset.field;
+      const panel = document.getElementById(`pi_amount_${field}`);
+      const addButton = document.querySelector(`.toggle-amount[aria-controls="pi_amount_${field}"]`);
+      if (panel && addButton) {
+        const show = panel.hidden;
+        panel.hidden = !show;
+        addButton.hidden = show;
+        addButton.setAttribute('aria-expanded', String(show));
+        panel.querySelectorAll('input, select').forEach((input) => {
+          input.disabled = !show;
+        });
+        recalcTotals();
+        if (show) panel.querySelector('input, select')?.focus();
+        else addButton.focus();
+      }
+    }
     if (e.target.classList.contains('add-line')) {
       const target = e.target.dataset.target;
       const table = document.querySelector(`.line-items[data-type="${target}"] tbody`);
@@ -235,7 +308,7 @@
     // Intercept Enter key inside inputs to trigger "Review & Download" instead of "Save Draft"
     docForm.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
-        if (e.target.tagName.toLowerCase() === 'textarea') {
+        if (['textarea', 'button'].includes(e.target.tagName.toLowerCase())) {
           return;
         }
         e.preventDefault();
@@ -277,6 +350,7 @@
         $select.attr('data-field', fieldKey);
         $select.attr('required', $el.attr('required') ? 'required' : null);
         $select.attr('id', $el.attr('id') ? $el.attr('id') : null);
+        $select.prop('disabled', $el.prop('disabled'));
 
         if (currentValue) {
           const $option = $('<option></option>');

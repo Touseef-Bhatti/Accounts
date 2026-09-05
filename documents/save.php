@@ -165,6 +165,8 @@ function collectDocumentPayload(string $docType, array $post): array
 
     return match ($docType) {
 
+        'draft' => collectDraft($post),
+
         'proforma' => collectProforma($post),
 
         'commercial' => collectCommercial($post),
@@ -193,6 +195,22 @@ function collectProforma(array $post): array
     if (trim($doc['invoice_no'] ?? '') === '' || trim($doc['buyer_name'] ?? '') === '') {
 
         return [$doc, $lines, ['ok' => false, 'message' => 'Proforma: invoice number and buyer name are required.']];
+
+    }
+
+    return [$doc, $lines, ['ok' => true, 'message' => '']];
+
+}
+
+
+function collectDraft(array $post): array
+{
+
+    [$doc, $lines, $valid] = collectProforma($post);
+
+    if (!$valid['ok']) {
+
+        return [$doc, $lines, ['ok' => false, 'message' => str_replace('Proforma:', 'Draft invoice:', $valid['message'])]];
 
     }
 

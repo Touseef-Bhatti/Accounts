@@ -27,6 +27,7 @@ class SchemaMigrator
 
         self::migrateDocumentSets($pdo);
         self::migrateLineItems($pdo);
+        self::migrateProforma($pdo);
         self::migrateGatePasses($pdo);
         self::migrateFieldSuggestions($pdo);
         self::migrateAuthorizedEmails($pdo);
@@ -63,6 +64,25 @@ SQL);
         return (bool) $stmt->fetchColumn();
     }
 
+    private static function columnType(PDO $pdo, string $table, string $column): ?string
+    {
+        $stmt = $pdo->prepare(
+            'SELECT COLUMN_TYPE FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1'
+        );
+        $stmt->execute([$table, $column]);
+        $type = $stmt->fetchColumn();
+
+        return is_string($type) ? $type : null;
+    }
+
+    private static function enumContains(PDO $pdo, string $table, string $column, string $value): bool
+    {
+        $columnType = self::columnType($pdo, $table, $column);
+
+        return $columnType !== null && str_contains($columnType, "'" . $value . "'");
+    }
+
     private static function tableExists(PDO $pdo, string $table): bool
     {
         $stmt = $pdo->prepare(
@@ -82,8 +102,14 @@ SQL);
         if (!self::columnExists($pdo, 'document_sets', 'doc_type')) {
             $pdo->exec(
                 "ALTER TABLE document_sets ADD COLUMN doc_type
-                 ENUM('proforma','commercial','packing','contract','gate_pass')
+                 ENUM('proforma','commercial','packing','contract','gate_pass','draft')
                  NOT NULL DEFAULT 'proforma' AFTER reference_no"
+            );
+        } elseif (!self::enumContains($pdo, 'document_sets', 'doc_type', 'draft')) {
+            $pdo->exec(
+                "ALTER TABLE document_sets MODIFY COLUMN doc_type
+                 ENUM('proforma','commercial','packing','contract','gate_pass','draft')
+                 NOT NULL DEFAULT 'proforma'"
             );
         }
     }
@@ -96,13 +122,35 @@ SQL);
         if (!self::columnExists($pdo, 'line_items', 'remarks')) {
             $pdo->exec('ALTER TABLE line_items ADD COLUMN remarks TEXT DEFAULT NULL AFTER dimensions');
         }
-        try {
+        if (!self::columnExists($pdo, 'line_items', 'bags')) {
+            $pdo->exec('ALTER TABLE line_items ADD COLUMN bags INT UNSIGNED DEFAULT NULL');
+        }
+        if (!self::enumContains($pdo, 'line_items', 'doc_type', 'draft')) {
+            try {
             $pdo->exec(
                 "ALTER TABLE line_items MODIFY COLUMN doc_type
-                 ENUM('proforma','commercial','packing','gate_pass') NOT NULL"
+                 ENUM('proforma','commercial','packing','gate_pass','draft') NOT NULL"
             );
-        } catch (PDOException) {
+            } catch (PDOException) {
             // Enum already includes gate_pass or column differs — safe to ignore
+            }
+        }
+    }
+
+    private static function migrateProforma(PDO $pdo): void
+    {
+        if (!self::tableExists($pdo, 'proforma_invoices')) {
+            return;
+        }
+        foreach (['discount' => 'DECIMAL(15,2)', 'gst_rate' => 'DECIMAL(5,2)', 'gst_amount' => 'DECIMAL(15,2)'] as $column => $type) {
+            if (!self::columnExists($pdo, 'proforma_invoices', $column)) {
+                $pdo->exec("ALTER TABLE proforma_invoices ADD COLUMN {$column} {$type} DEFAULT 0");
+            }
+        }
+        foreach (['buyer_tel', 'buyer_fax'] as $column) {
+            if (!self::columnExists($pdo, 'proforma_invoices', $column)) {
+                $pdo->exec("ALTER TABLE proforma_invoices ADD COLUMN {$column} VARCHAR(128) DEFAULT NULL AFTER buyer_address");
+            }
         }
     }
 

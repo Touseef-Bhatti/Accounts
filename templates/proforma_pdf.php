@@ -6,77 +6,56 @@ require_once __DIR__ . '/pdf_layout.php';
 
 
 
-$company = htmlspecialchars($set['legal_name'] ?: $set['account_name']);
-
-$phone = htmlspecialchars($set['phone'] ?? '');
-
 $cur = $doc['currency'] ?? 'USD';
 
-$incoterms = htmlspecialchars($doc['incoterms'] ?? 'CFR');
+$incoterms = trim($doc['incoterms'] ?? '');
 
-$discharge = htmlspecialchars($doc['port_discharge'] ?? $doc['country_destination'] ?? '');
+$discharge = trim($doc['port_discharge'] ?? '') ?: trim($doc['country_destination'] ?? '');
 
-$grandLabel = 'GRAND TOTAL (' . $incoterms . ($discharge ? ' ' . $discharge : '') . ')';
+$shippingSummary = trim($incoterms . ' ' . $discharge);
+$grandLabel = 'GRAND TOTAL' . ($shippingSummary !== '' ? ' (' . htmlspecialchars($shippingSummary) . ')' : '');
+$showBags = count(array_filter($lines, static fn ($row) => isset($row['bags']) && $row['bags'] !== '')) > 0;
+$showQuantity = count(array_filter($lines, static fn ($row) => isset($row['quantity']) && $row['quantity'] !== '' && $row['quantity'] !== null)) > 0;
+$totalColspan = 2 + ($showBags ? 1 : 0) + ($showQuantity ? 1 : 0);
+
+
 
 
 
 $html = pdf_styles();
 
-$html .= "<div class='sample-doc'>";
+$html .= "<div class='sample-doc invoice-uppercase'>";
+
 
 $html .= "<h1 class='sample-title'>PROFORMA INVOICE</h1>";
+$html .= pdf_invoice_info_block($set, $doc, $lines);
+$html .= pdf_buyer_details_block($doc);
 
 
 
-$html .= "<table width='100%' class='sample-split'><tr>";
-
-$html .= "<td width='50%' valign='top'><strong>EXPORTER / SELLER:</strong><br>";
-
-$html .= nl2br(htmlspecialchars(trim($doc['exporter_name'] . "\n" . ($doc['exporter_address'] ?? ''))));
-
-if ($phone) {
-
-    $html .= "<br>Cell: {$phone}";
-
+$html .= "<table class='items sample-items'><thead><tr><th>Description of Goods &amp; Specifications</th>";
+if ($showBags) {
+    $html .= '<th>BAGs</th>';
 }
-
-$html .= "</td>";
-
-$html .= "<td width='50%' valign='top'><strong>INVOICE DETAILS:</strong><br>";
-
-$html .= "PI No: " . htmlspecialchars($doc['invoice_no']) . "<br>";
-
-$html .= "Date: " . format_date($doc['invoice_date']);
-
-$html .= "</td></tr></table>";
-
-
-
-$buyerBlock = trim($doc['buyer_name'] . "\n" . ($doc['buyer_address'] ?? ''));
-
-$html .= "<div class='sample-block'><strong>CONSIGNEE / BUYER:</strong><br>" . nl2br(htmlspecialchars($buyerBlock));
-
-if (!empty($doc['notify_party'])) {
-
-    $html .= "<br>" . nl2br(htmlspecialchars($doc['notify_party']));
-
+if ($showQuantity) {
+    $html .= '<th>Quantity</th>';
 }
-
-$html .= "</div>";
-
-
-
-$html .= "<table class='items sample-items'><thead><tr>
-
-<th>Description of Goods &amp; Specifications</th><th>Quantity</th><th>Unit Price<br>({$cur})</th><th>Total Amount<br>({$cur})</th>
-
-</tr></thead><tbody>";
+$html .= "<th>Unit Price<br>({$cur})</th><th>Total Amount<br>({$cur})</th></tr></thead><tbody>";
 
 foreach ($lines as $row) {
 
     $html .= '<tr><td>' . htmlspecialchars($row['description'] ?? '') . '</td>';
+    if ($showBags) {
+        $html .= '<td align="center">' . (isset($row['bags']) && $row['bags'] !== '' ? number_format((int) $row['bags']) : '') . '</td>';
+    }
 
-    $html .= '<td align="center">' . number_format((float) ($row['quantity'] ?? 0), 3) . ' ' . htmlspecialchars($row['unit'] ?? '') . '</td>';
+    if ($showQuantity) {
+        $quantity = $row['quantity'] ?? '';
+        $quantityText = ($quantity === '' || $quantity === null)
+            ? ''
+            : number_format((float) $quantity, 3) . ' ' . htmlspecialchars($row['unit'] ?? '');
+        $html .= '<td align="center">' . $quantityText . '</td>';
+    }
 
     $html .= '<td align="right">' . format_money((float) ($row['unit_price'] ?? 0), $cur) . '</td>';
 
@@ -85,14 +64,25 @@ foreach ($lines as $row) {
 }
 
 $freight = (float) ($doc['freight'] ?? 0);
+$discount = (float) ($doc['discount'] ?? 0);
+$gstRate = (float) ($doc['gst_rate'] ?? 0);
+if ($discount > 0 || $gstRate > 0 || $freight > 0) {
+    $html .= '<tr><td colspan="' . $totalColspan . '" align="right">Subtotal</td><td align="right">' . format_money((float) ($doc['subtotal'] ?? 0), $cur) . '</td></tr>';
+}
+if ($discount > 0) {
+    $html .= '<tr><td colspan="' . $totalColspan . '" align="right">Discount</td><td align="right">-' . format_money($discount, $cur) . '</td></tr>';
+}
+if ($gstRate > 0) {
+    $html .= '<tr><td colspan="' . $totalColspan . '" align="right">GST (' . number_format($gstRate, 2) . '%)</td><td align="right">' . format_money((float) ($doc['gst_amount'] ?? 0), $cur) . '</td></tr>';
+}
 
 if ($freight > 0) {
 
-    $html .= '<tr><td colspan="3" align="right">Ocean Freight Charges</td><td align="right">' . format_money($freight, $cur) . '</td></tr>';
+    $html .= '<tr><td colspan="' . $totalColspan . '" align="right">Ocean Freight Charges</td><td align="right">' . format_money($freight, $cur) . '</td></tr>';
 
 }
 
-$html .= '<tr class="grand-row"><td colspan="3" align="right"><strong>' . $grandLabel . '</strong></td>';
+$html .= '<tr class="grand-row"><td colspan="' . $totalColspan . '" align="right"><strong>' . $grandLabel . '</strong></td>';
 
 $html .= '<td align="right"><strong>' . format_money((float) ($doc['total'] ?? 0), $cur) . '</strong></td></tr>';
 
@@ -106,7 +96,9 @@ $html .= "<p class='amount-words'><strong>Amount in Words:</strong> " . htmlspec
 
 $html .= "<div class='sample-block'><strong>BANKING DETAILS (FOR LC ISSUANCE)</strong><br>";
 
-$html .= "<span class='text-pre'>" . htmlspecialchars($doc['bank_details'] ?? '') . "</span></div>";
+$html .= "<span class='text-pre'>" . pdf_upper_text($doc['bank_details'] ?? '') . "</span></div>";
+
+$html .= pdf_invoice_certification_block($set);
 
 
 
@@ -114,11 +106,12 @@ $html .= "<div class='sample-block'><strong>TERMS &amp; CONDITIONS</strong><ul c
 
 $html .= '<li>Payment: ' . htmlspecialchars($doc['payment_terms'] ?? '') . '</li>';
 
-$html .= '<li>Origin: ' . htmlspecialchars($doc['country_origin'] ?? 'Pakistan') . '</li>';
-
-$html .= '<li>Loading: ' . htmlspecialchars($doc['port_loading'] ?? '') . ', Pakistan</li>';
-
-$html .= '<li>Discharge: ' . htmlspecialchars($doc['port_discharge'] ?? $doc['country_destination'] ?? '') . '</li>';
+foreach (['country_origin' => 'Origin', 'country_destination' => 'Destination', 'port_loading' => 'Port Loading', 'port_discharge' => 'Port Discharge', 'incoterms' => 'Incoterms'] as $field => $label) {
+    $value = trim((string) ($doc[$field] ?? ''));
+    if ($value !== '') {
+        $html .= '<li>' . $label . ': ' . htmlspecialchars($value) . '</li>';
+    }
+}
 
 if (!empty($doc['validity_date'])) {
 

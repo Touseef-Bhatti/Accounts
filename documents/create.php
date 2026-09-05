@@ -50,7 +50,7 @@ $prefill = [];
 
 
 
-$docTypes = DocumentRepository::DOC_TYPES;
+$docTypes = array_values(array_unique(array_merge(['draft'], DocumentRepository::DOC_TYPES)));
 
 $requestedType = $_GET['type'] ?? 'proforma';
 
@@ -154,12 +154,6 @@ if ($data) {
 
         'exporter_address' => $expAddr,
 
-        'country_origin' => 'Pakistan',
-
-        'incoterms' => 'CFR',
-
-        'port_loading' => 'Karachi',
-
         'currency' => $prefill['currency'],
 
         'payment_terms' => $prefill['payment_terms'],
@@ -246,7 +240,9 @@ if ($data) {
 
 $refNo = $data['set']['reference_no'] ?? ($prefill['reference_no'] ?? '');
 
-$linesP = $data['lines_proforma'] ?? [['description' => '', 'hs_code' => '', 'quantity' => '', 'unit' => 'MT', 'unit_price' => '', 'amount' => '']];
+$linesP = $docType === 'draft'
+    ? ($data['lines_draft'] ?? [['description' => '', 'hs_code' => '', 'quantity' => '', 'unit' => 'MT', 'unit_price' => '', 'amount' => '']])
+    : ($data['lines_proforma'] ?? [['description' => '', 'hs_code' => '', 'quantity' => '', 'unit' => 'MT', 'unit_price' => '', 'amount' => '']]);
 
 $linesC = $data['lines_commercial'] ?? [['description' => '', 'hs_code' => '', 'quantity' => '', 'unit' => 'MT', 'unit_price' => '', 'amount' => '']];
 
@@ -265,6 +261,8 @@ function v(array $arr, string $key, $default = '') {
 
 
 $typeLabels = [
+
+    'draft' => 'Draft Invoice',
 
     'proforma' => 'Proforma Invoice',
 
@@ -358,7 +356,7 @@ layout_header('Create ' . ($typeLabels[$docType] ?? 'Document') . ' — ' . $acc
 
     match ($docType) {
 
-        'proforma' => include __DIR__ . '/partials/form_proforma.php',
+        'draft', 'proforma' => include __DIR__ . '/partials/form_proforma.php',
 
         'commercial' => include __DIR__ . '/partials/form_commercial.php',
 

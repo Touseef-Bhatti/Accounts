@@ -2,7 +2,7 @@ services:
   web:
     build: .
     ports:
-      - "8080:80"
+      - "8082:80"
     volumes:
       - .:/var/www/html
     env_file:
@@ -17,8 +17,8 @@ services:
   mailhog:
     image: mailhog/mailhog:latest
     ports:
-      - "8025:8025"   # Web UI — http://localhost:8025
-      - "1025:1025"   # SMTP (optional; app uses internal hostname mailhog)
+      - "8026:8025"   # Web UI — http://localhost:8026
+      - "1026:1025"   # SMTP (optional; app uses internal hostname mailhog)
     restart: unless-stopped
 
   db:
@@ -29,9 +29,9 @@ services:
       MYSQL_PASSWORD: bhatti_secret
       MYSQL_ROOT_PASSWORD: root_secret
     volumes:
-      - db_data:/var/lib/mysql
+      - accounts_db_data:/var/lib/mysql
     ports:
-      - "3307:3306"
+      - "3308:3306"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secret"]
       interval: 5s
@@ -52,4 +52,5 @@ services:
     restart: unless-stopped
 
 volumes:
-  db_data:
+  accounts_db_data:
+    external: true

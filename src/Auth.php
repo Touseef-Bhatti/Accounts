@@ -10,7 +10,17 @@ class Auth
 {
     public static function check(): bool
     {
-        return !empty($_SESSION['user_email']);
+        if (empty($_SESSION['user_email'])) {
+            return false;
+        }
+        $stmt = Database::connection()->prepare('SELECT password FROM authorized_emails WHERE email = ? AND is_active = 1');
+        $stmt->execute([$_SESSION['user_email']]);
+        $admin = $stmt->fetch();
+        if (!$admin || !hash_equals(hash('sha256', (string) $admin['password']), (string) ($_SESSION['auth_version'] ?? ''))) {
+            unset($_SESSION['user_email'], $_SESSION['user_name'], $_SESSION['auth_version'], $_SESSION['otp_step'], $_SESSION['otp_pending_email'], $_SESSION['otp_pending_name'], $_SESSION['otp_debug']);
+            return false;
+        }
+        return true;
     }
 
     public static function userEmail(): ?string
@@ -32,7 +42,15 @@ class Auth
 
     public static function login(string $email, ?string $name = null): void
     {
+        $stmt = Database::connection()->prepare('SELECT password FROM authorized_emails WHERE email = ? AND is_active = 1');
+        $stmt->execute([strtolower(trim($email))]);
+        $admin = $stmt->fetch();
+        if (!$admin) {
+            throw new \DomainException('This admin no longer has access.');
+        }
         $_SESSION['user_email'] = strtolower(trim($email));
+        $_SESSION['auth_version'] = hash('sha256', (string) $admin['password']);
+        unset($_SESSION['user_name']);
         if ($name) {
             $_SESSION['user_name'] = $name;
         }
@@ -56,12 +74,7 @@ class Auth
 
         $stmt = $pdo->prepare('SELECT 1 FROM authorized_emails WHERE email = ? AND is_active = 1 LIMIT 1');
         $stmt->execute([$email]);
-        if ($stmt->fetchColumn()) {
-            return true;
-        }
-
-        $fromEnv = array_filter(array_map('strtolower', array_map('trim', explode(',', (string) env('AUTHORIZED_EMAILS', '')))));
-        return in_array($email, $fromEnv, true);
+        return (bool) $stmt->fetchColumn();
     }
     
     public static function isRateLimited(string $email): bool
@@ -165,6 +178,9 @@ class Auth
     public static function verifyOtp(string $email, string $otp): bool
     {
         $email = strtolower(trim($email));
+        if (!self::isAuthorizedEmail($email)) {
+            return false;
+        }
         $pdo = Database::connection();
 
         $stmt = $pdo->prepare(

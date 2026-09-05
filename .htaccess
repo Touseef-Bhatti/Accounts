@@ -1,8 +1,13 @@
 RewriteEngine On
 RewriteBase /
 
+# Allow the installer without authentication or IP restrictions.
+<Files "install.php">
+    Require all granted
+</Files>
+
 # Block sensitive paths
-RewriteRule ^(\.env|composer\.(json|lock)|storage/|vendor/) - [F,L]
+RewriteRule ^(\.env|composer\.(json|lock)|storage/|vendor/|tests/) - [F,L]
 
 # PHP front controller style (optional clean URLs off for shared hosting simplicity)
 DirectoryIndex index.php

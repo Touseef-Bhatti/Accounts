@@ -60,6 +60,14 @@ $GLOBALS['pdf_top_offset'] = \App\AccountRepository::getTopOffset((int) $set['ac
 require_once dirname(__DIR__) . '/templates/pdf_layout.php';
 
 $renderers = [
+    'draft' => function () use ($data, $set) {
+        $doc = $data['proforma'];
+        if (!$doc) {
+            return '';
+        }
+        $lines = $data['lines_draft'];
+        return include dirname(__DIR__) . '/templates/draft_invoice_pdf.php';
+    },
     'proforma' => function () use ($data, $set) {
         $doc = $data['proforma'];
         if (!$doc) {

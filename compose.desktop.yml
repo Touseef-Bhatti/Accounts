@@ -1,0 +1,79 @@
+name: bhatti-accounts-desktop
+
+# Standalone configuration: do not merge with docker-compose.yml.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.desktop
+    image: bhatti-accounts-desktop-web:local
+    env_file: docker/.env.desktop
+    environment:
+      APP_URL: http://localhost:8082
+      APP_ENV: local
+      APP_DEBUG: "false"
+      DB_HOST: db
+      DB_PORT: "3306"
+      MAIL_HOST: mailhog
+      MAIL_PORT: "1025"
+      MAIL_AUTH: "false"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - uploads:/var/www/html/uploads
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "/var/www/html/docker/desktop-healthcheck.php"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0@sha256:d0304ed9fdb64a3f6c7ad11a5fb4f13abfc10e6dfa3f288d652e7320c34df7f9
+    env_file: docker/.env.desktop
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/desktop-db-user.sql:/docker-entrypoint-initdb.d/10-local-user.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog@sha256:8d76a3d4ffa32a3661311944007a415332c4bb855657f4f6c57996405c009bea
+    ports:
+      - "127.0.0.1:8026:8025"
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin@sha256:ea0df755ca4cfdba9333420ddc8ec613f85bce148eb678f9cb40c1228d3b6087
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+      PMA_USER: bhatti
+      PMA_PASSWORD: ""
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:8083:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads:
+  storage:

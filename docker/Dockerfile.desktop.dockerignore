@@ -1,0 +1,13 @@
+.git
+.agents
+.codex
+.env
+.env.*
+**/.env*
+vendor
+composer.phar
+storage/*
+uploads/*
+!uploads/logos
+uploads/logos/*
+*.log
