@@ -2,24 +2,27 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/bootstrap.php';
-require_once __DIR__ . '/../includes/layout.php';
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Cache-Control: post-check=0, pre-check=0', false);
+header('Pragma: no-cache');
+header('Expires: Sat, 01 Jan 2000 00:00:00 GMT');
 
-use App\Auth;
-
-Auth::requireLogin();
+$assetVersion = rawurlencode((string) time());
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta name="description" content="USD to PKR Price Calculator with live exchange rates and bank charges">
     <title>Price Calculator — USD to PKR</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= $assetVersion ?>">
 </head>
 <body>
     <div class="bg-grid"></div>
@@ -42,7 +45,7 @@ Auth::requireLogin();
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                     <span>Print Report</span>
                 </button>
-                <a href="<?= e(base_url('index.php')) ?>" class="btn-action btn-back" id="btnBackToDocs">
+                <a href="../index.php" class="btn-action btn-back" id="btnBackToDocs">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                     <span>Back to Documents</span>
                 </a>
@@ -87,10 +90,8 @@ Auth::requireLogin();
                     <tr>
                         <td class="print-lbl">After Shipping</td>
                         <td class="print-val" id="printAfterShipping">—</td>
-                        <td class="print-lbl">Per KG Rate (÷ 1000)</td>
-                        <td class="print-val" id="printPerKG">—</td>
-                        <td class="print-lbl highlight-lbl">Per % Rate (÷ 50)</td>
-                        <td class="print-val highlight-val" id="printPerPercent">—</td>
+                        <td class="print-lbl highlight-lbl">Per KG Rate (÷ 1000)</td>
+                        <td class="print-val highlight-val" id="printPerKG" colspan="3">—</td>
                     </tr>
                 </tbody>
             </table>
@@ -99,20 +100,15 @@ Auth::requireLogin();
                 <div class="print-param-item">
                     <span class="param-name">Purchase Margin:</span>
                     <span class="param-value" id="printMarginVal">5%</span>
-                    <span class="param-note">(Sale Rate − Margin = Purchase Rate)</span>
+                    <span class="param-note">(Net Sale Price − Margin = Purchase Price)</span>
                 </div>
                 <div class="print-param-item">
-                    <span class="param-name">Contract Quantity:</span>
-                    <span class="param-value" id="printContractVal">1 MT (1,000 KG)</span>
-                    <span class="param-note">(Contract MT × 1000 KG × Margin = Profit)</span>
-                </div>
-                <div class="print-param-item print-param-formula">
                     <span class="param-name">Formula:</span>
                     <span class="font-mono" id="printFormulaVal">—</span>
                 </div>
             </div>
 
-            <div class="print-table-heading">Percentage Breakdown & Profit Margins (40% to 60%)</div>
+            <div class="print-table-heading">Percentage Breakdown & Profit Margins (45% to 60%)</div>
         </div>
 
         <div class="card-grid">
@@ -219,12 +215,6 @@ Auth::requireLogin();
                             <span class="result-value" id="resPerKG">—</span>
                             <span class="result-unit">÷ 1000</span>
                         </div>
-                        <div class="result-divider">→</div>
-                        <div class="result-item result-item-final">
-                            <span class="result-label">Per Percent Rate</span>
-                            <span class="result-value" id="resPerPercent">—</span>
-                            <span class="result-unit">÷ 50</span>
-                        </div>
                     </div>
 
                     <div class="result-formula">
@@ -247,6 +237,10 @@ Auth::requireLogin();
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                         <span>Print</span>
                     </button>
+                    <button type="button" class="btn-action btn-profit" id="btnOpenZnModal" title="Open ZN Custom Calculation">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-4 4"/></svg>
+                        <span>ZN Profit/Loss</span>
+                    </button>
                 </div>
             </div>
             <div class="table-controls-bar">
@@ -256,15 +250,15 @@ Auth::requireLogin();
                         <input type="number" id="marginPercent" value="5" min="0" max="100" step="0.5">
                         <span class="margin-suffix">%</span>
                     </div>
-                    <span class="margin-hint">Sale Rate − Margin = Purchase Rate</span>
+                    <span class="margin-hint">Net Sale Price − Margin = Purchase Price</span>
                 </div>
                 <div class="margin-input-row">
-                    <label for="profitContract">Contract Quantity:</label>
+                    <label for="contractMT">Quantity:</label>
                     <div class="margin-input-wrapper">
-                        <input type="number" id="profitContract" value="1" min="0" step="0.1">
+                        <input type="number" id="contractMT" value="1" min="0" step="0.1">
                         <span class="margin-suffix">MT</span>
                     </div>
-                    <span class="margin-hint">Contract (MT) × 1000 KG × Margin = Profit</span>
+                    <span class="margin-hint">Totals are calculated from MT × per MT value</span>
                 </div>
             </div>
             <div class="table-wrapper">
@@ -272,10 +266,15 @@ Auth::requireLogin();
                     <thead>
                         <tr>
                             <th>%</th>
-                            <th>Rate × %</th>
-                            <th>Sale Rate</th>
-                            <th>Purchase Rate</th>
-                            <th>Profit On Contract</th>
+                            <th>Unit Price $</th>
+                            <th>Today USD Rate</th>
+                            <th>Price In PKR / MT</th>
+                            <th>Bank Charges</th>
+                            <th>Net Sale Price / MT PKR</th>
+                            <th>Shipping Charges</th>
+                            <th>Net Sale Price MT</th>
+                            <th id="profitMarginHeader">Profit Margin 5% / MT</th>
+                            <th id="purchasePriceHeader">Purchase Price After 5% / MT</th>
                         </tr>
                     </thead>
                     <tbody id="percentRows">
@@ -284,11 +283,97 @@ Auth::requireLogin();
             </div>
         </section>
 
+        <div class="print-zn-report" id="znPrintReport">
+            <div class="print-header">
+                <div class="print-title-block">
+                    <h1 class="print-company">Bhatti Export Documents</h1>
+                    <p class="print-doc-title">ZN Custom Calculation & Profit/Loss Statement</p>
+                </div>
+                <div class="print-meta-block">
+                    <div><strong>Date & Time:</strong> <span id="znPrintDateTime">-</span></div>
+                    <div><strong>Exchange Rate:</strong> <span id="znPrintRateRef">-</span></div>
+                </div>
+            </div>
+            <div id="znPrintContent"></div>
+        </div>
+
+        <div class="modal-backdrop hidden" id="znModal" aria-hidden="true">
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="znModalTitle">
+                <div class="modal-header">
+                    <div>
+                        <h2 id="znModalTitle">ZN % Custom Calculation</h2>
+                        <p id="znModalSubtitle">Enter ZN %, quantity, and expenses to calculate profit/loss.</p>
+                    </div>
+                    <button type="button" class="modal-close" id="btnCloseZnModal" aria-label="Close ZN calculation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <div class="modal-controls">
+                    <div class="margin-input-row">
+                        <label for="znPercent">ZN %:</label>
+                        <div class="margin-input-wrapper">
+                            <input type="number" id="znPercent" value="55" min="0" max="100" step="0.1">
+                            <span class="margin-suffix">%</span>
+                        </div>
+                        <span class="margin-hint">Each 1% point adjusts Unit Price by $10</span>
+                    </div>
+                    <div class="margin-input-row">
+                        <label for="headOfficeExpense">Head Office Expense:</label>
+                        <div class="margin-input-wrapper expense-input-wrapper">
+                            <input type="number" id="headOfficeExpense" value="0" min="0" step="100">
+                            <span class="margin-suffix">PKR/MT</span>
+                        </div>
+                        <span class="margin-hint">Deducted from profit/loss after purchase price</span>
+                    </div>
+                    <button type="button" class="btn-action btn-print-table" id="btnPrintZnReport">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <span>Print ZN</span>
+                    </button>
+                    <button type="button" class="btn-action btn-excel" id="btnExportProfitLoss">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Excel</span>
+                    </button>
+                </div>
+
+                <div class="zn-summary-grid">
+                    <div class="zn-summary-card"><span>Profit/Loss / MT</span><strong id="znProfitLossPerMT">-</strong></div>
+                    <div class="zn-summary-card"><span>Total Profit/Loss</span><strong id="znTotalProfitLoss">-</strong></div>
+                    <div class="zn-summary-card"><span>Purchase Price / MT</span><strong id="znPurchasePerMT">-</strong></div>
+                    <div class="zn-summary-card"><span>Head Office Expense</span><strong id="znExpenseView">-</strong></div>
+                </div>
+
+                <div class="table-wrapper modal-table-wrapper">
+                    <table class="percent-table zn-table">
+                        <thead>
+                            <tr>
+                                <th>%</th>
+                                <th>Unit Price $</th>
+                                <th>Today USD Rate</th>
+                                <th>Price In PKR / MT</th>
+                                <th>Bank Charges</th>
+                                <th>Net Sale Price / MT PKR</th>
+                                <th>Shipping Charges</th>
+                                <th>Net Sale Price MT</th>
+                                <th id="znProfitMarginHeader">Profit Margin 5% / MT</th>
+                                <th id="znPurchasePriceHeader">Purchase Price After 5% / MT</th>
+                                <th>Head Office Expense</th>
+                                <th>Profit/Loss</th>
+                            </tr>
+                        </thead>
+                        <tbody id="znRows"></tbody>
+                    </table>
+                </div>
+
+                <div class="profit-loss-statement" id="profitLossStatement"></div>
+            </div>
+        </div>
+
         <footer class="footer">
             <p>Exchange rate sourced live • Last updated: <span id="lastUpdated">—</span></p>
         </footer>
     </main>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=<?= $assetVersion ?>"></script>
 </body>
 </html>
