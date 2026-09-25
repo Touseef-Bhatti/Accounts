@@ -319,12 +319,36 @@ $assetVersion = rawurlencode((string) time());
                         <span class="margin-hint">Each 1% point adjusts Unit Price by $10</span>
                     </div>
                     <div class="margin-input-row">
+                        <label for="znQuantityMT">Quantity:</label>
+                        <div class="margin-input-wrapper expense-input-wrapper">
+                            <input type="number" id="znQuantityMT" value="1" min="0" step="0.01">
+                            <span class="margin-suffix">MT</span>
+                        </div>
+                        <span class="margin-hint">Enter MT quantity like 1, 129, or 1200</span>
+                    </div>
+                    <div class="margin-input-row">
+                        <label for="znShippingCharges">Shipping Charges:</label>
+                        <div class="margin-input-wrapper expense-input-wrapper">
+                            <input type="number" id="znShippingCharges" value="20000" min="0" step="100">
+                            <span class="margin-suffix">PKR</span>
+                        </div>
+                        <span class="margin-hint">Complete shipment shipping; divided by quantity</span>
+                    </div>
+                    <div class="margin-input-row">
+                        <label for="znPurchasePrice">Purchase Price / MT:</label>
+                        <div class="margin-input-wrapper expense-input-wrapper">
+                            <input type="number" id="znPurchasePrice" placeholder="Calculated from net sale price" min="0" step="0.01">
+                            <span class="margin-suffix">PKR/MT</span>
+                        </div>
+                        <span class="margin-hint">Enter a purchase price to use for profit/loss</span>
+                    </div>
+                    <div class="margin-input-row">
                         <label for="headOfficeExpense">Head Office Expense:</label>
                         <div class="margin-input-wrapper expense-input-wrapper">
                             <input type="number" id="headOfficeExpense" value="0" min="0" step="100">
-                            <span class="margin-suffix">PKR/MT</span>
+                            <span class="margin-suffix">PKR</span>
                         </div>
-                        <span class="margin-hint">Deducted from profit/loss after purchase price</span>
+                        <span class="margin-hint">Total expense divided by quantity, then deducted from profit/loss</span>
                     </div>
                     <button type="button" class="btn-action btn-print-table" id="btnPrintZnReport">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -332,7 +356,7 @@ $assetVersion = rawurlencode((string) time());
                     </button>
                     <button type="button" class="btn-action btn-excel" id="btnExportProfitLoss">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Excel</span>
+                        <span>CSV</span>
                     </button>
                 </div>
 
@@ -355,8 +379,7 @@ $assetVersion = rawurlencode((string) time());
                                 <th>Net Sale Price / MT PKR</th>
                                 <th>Shipping Charges</th>
                                 <th>Net Sale Price MT</th>
-                                <th id="znProfitMarginHeader">Profit Margin 5% / MT</th>
-                                <th id="znPurchasePriceHeader">Purchase Price After 5% / MT</th>
+                                <th id="znPurchasePriceHeader">Purchase Price / MT</th>
                                 <th>Head Office Expense</th>
                                 <th>Profit/Loss</th>
                             </tr>

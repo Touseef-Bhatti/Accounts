@@ -818,6 +818,192 @@ input[type="number"] {
     font-weight: 700;
 }
 
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.modal-panel {
+    width: min(1320px, 100%);
+    max-height: min(92vh, 920px);
+    overflow: auto;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+    padding: 1.25rem;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.modal-header h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+}
+
+.modal-header p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.modal-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.25rem;
+    padding: 0.85rem 1rem;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+}
+
+.expense-input-wrapper input {
+    width: 110px;
+}
+
+.btn-profit {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.btn-excel {
+    background: #dcfce7;
+    color: #166534;
+    border-color: rgba(22, 101, 52, 0.22);
+}
+
+.zn-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.zn-summary-card {
+    padding: 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+}
+
+.zn-summary-card span {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.zn-summary-card strong {
+    color: var(--success);
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.9rem;
+}
+
+.modal-table-wrapper {
+    overflow-x: auto;
+}
+
+.zn-table {
+    min-width: 1320px;
+}
+
+.zn-table th,
+.zn-table td {
+    width: auto !important;
+}
+
+.profit-loss-statement {
+    margin-top: 1rem;
+}
+
+.profit-loss-statement h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.statement-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.statement-table th,
+.statement-table td {
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.08);
+    text-align: left;
+}
+
+.statement-table th {
+    width: 45%;
+    background: #f8fafc;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+}
+
+.statement-table td {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-weight: 800;
+}
+
+.statement-profit td,
+.statement-profit th {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.statement-loss td,
+.statement-loss th,
+.negative-text,
+.loss-cell {
+    color: var(--danger) !important;
+}
+
+.row-loss {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.print-zn-report {
+    display: none;
+}
+
 .table-wrapper {
     overflow-x: visible;
     border-radius: var(--radius-md);
@@ -855,11 +1041,11 @@ input[type="number"] {
 }
 
 .percent-table td {
-    padding: 0.48rem 0.35rem;
+    padding: 0.58rem 0.4rem;
     color: var(--text-primary);
     border-bottom: 1px solid rgba(99, 102, 241, 0.06);
     transition: var(--transition);
-    line-height: 1.3;
+    line-height: 1.35;
     vertical-align: middle;
     overflow-wrap: anywhere;
 }
@@ -933,9 +1119,16 @@ input[type="number"] {
 }
 
 .amount-cell {
-    font-weight: 700;
+    font-weight: 800;
     font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+
+.profit-cell,
+.purchase-cell {
+    font-size: 0.82rem;
+    line-height: 1.4;
 }
 
 /* ═══════════════════════════════════════════
@@ -1021,6 +1214,29 @@ input[type="number"] {
         table-layout: fixed;
     }
 
+    .zn-table {
+        min-width: 1320px;
+    }
+
+    .modal-backdrop {
+        align-items: flex-start;
+        padding: 0.75rem;
+    }
+
+    .modal-panel {
+        max-height: calc(100vh - 1.5rem);
+        padding: 1rem;
+    }
+
+    .modal-header,
+    .modal-controls {
+        align-items: flex-start;
+    }
+
+    .zn-summary-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
     .result-box-net .result-box-value {
         font-size: 1.3rem;
     }
@@ -1028,11 +1244,11 @@ input[type="number"] {
     .percent-table th,
     .percent-table td {
         padding: 0.5rem 0.45rem;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
 
     .amount-cell {
-        font-size: 0.72rem;
+        font-size: 0.88rem;
     }
 }
 
@@ -1070,6 +1286,19 @@ input[type="number"] {
 
     .percent-table {
         min-width: 1100px;
+    }
+
+    .zn-table {
+        min-width: 1280px;
+    }
+
+    .zn-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-controls .btn-action {
+        width: 100%;
+        justify-content: center;
     }
 }
 
@@ -1157,7 +1386,7 @@ input[type="number"] {
 @media print {
     @page {
         size: A4 landscape;
-        margin: 4mm;
+        margin: 2mm;
     }
 
     html,
@@ -1173,6 +1402,14 @@ input[type="number"] {
         print-color-adjust: exact !important;
     }
 
+    body.print-main-mode {
+        zoom: 0.84;
+    }
+
+    body.print-zn-mode {
+        zoom: 0.9;
+    }
+
     * {
         box-sizing: border-box !important;
     }
@@ -1185,6 +1422,7 @@ input[type="number"] {
     .footer,
     .table-controls-bar,
     .table-header-actions,
+    .modal-backdrop,
     .result-placeholder {
         display: none !important;
     }
@@ -1194,26 +1432,46 @@ input[type="number"] {
         padding: 0 !important;
         margin: 0 !important;
         min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
     }
 
     .print-only-report {
         display: block !important;
-        margin-bottom: 2mm;
+        margin-bottom: 1mm;
+    }
+
+    .print-zn-report {
+        display: none !important;
+    }
+
+    body.print-main-mode .print-zn-report {
+        display: none !important;
+    }
+
+    body.print-zn-mode .print-only-report,
+    body.print-zn-mode .card-table {
+        display: none !important;
+    }
+
+    body.print-zn-mode .print-zn-report {
+        display: block !important;
+        margin-bottom: 0;
     }
 
     .print-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        padding-bottom: 1.5mm;
+        padding-bottom: 0.8mm;
         border-bottom: 1.5px solid #0f172a;
-        margin-bottom: 2mm;
+        margin-bottom: 1mm;
     }
 
     .print-company {
-        font-size: 11pt;
+        font-size: 10pt;
         font-weight: 800;
         color: #0f172a;
         margin: 0 0 0.1rem;
@@ -1221,7 +1479,7 @@ input[type="number"] {
     }
 
     .print-doc-title {
-        font-size: 7pt;
+        font-size: 6.5pt;
         color: #475569;
         font-weight: 600;
         margin: 0;
@@ -1230,22 +1488,22 @@ input[type="number"] {
 
     .print-meta-block {
         text-align: right;
-        font-size: 6.5pt;
+        font-size: 6.2pt;
         color: #334155;
-        line-height: 1.25;
+        line-height: 1.15;
     }
 
     .print-summary-table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 2mm;
+        margin-bottom: 1mm;
         table-layout: fixed;
     }
 
     .print-summary-table td {
-        padding: 1.2mm 1.6mm;
+        padding: 0.7mm 1.1mm;
         border: 1px solid #cbd5e1;
-        line-height: 1.15;
+        line-height: 1.05;
         vertical-align: middle;
     }
 
@@ -1253,7 +1511,7 @@ input[type="number"] {
         background: #f8fafc !important;
         color: #475569;
         font-weight: 600;
-        font-size: 5.8pt;
+        font-size: 5.4pt;
         text-transform: uppercase;
         letter-spacing: 0;
         width: 15%;
@@ -1262,7 +1520,7 @@ input[type="number"] {
     .print-val {
         color: #0f172a !important;
         font-weight: 800 !important;
-        font-size: 7.8pt !important;
+        font-size: 7.2pt !important;
         width: 18.33%;
         font-family: 'JetBrains Mono', 'Fira Code', monospace;
     }
@@ -1277,25 +1535,25 @@ input[type="number"] {
         background: #f0fdf4 !important;
         color: #047857 !important;
         font-weight: 900 !important;
-        font-size: 8.4pt !important;
+        font-size: 7.7pt !important;
     }
 
     .print-params-box {
         display: flex;
         align-items: center;
         flex-wrap: nowrap;
-        gap: 4mm;
-        padding: 1.2mm 2mm;
+        gap: 2mm;
+        padding: 0.7mm 1.2mm;
         background: #f8fafc !important;
         border: 1px solid #cbd5e1;
         border-radius: 3px;
-        margin-bottom: 2mm;
-        line-height: 1.2;
+        margin-bottom: 1mm;
+        line-height: 1.05;
     }
 
     .print-param-item {
         white-space: nowrap;
-        font-size: 6.6pt;
+        font-size: 6.1pt;
     }
 
     .print-param-formula {
@@ -1312,31 +1570,31 @@ input[type="number"] {
     .param-value {
         font-weight: 800;
         color: #4338ca !important;
-        font-size: 7.5pt !important;
+        font-size: 6.8pt !important;
         margin-right: 0.35rem;
     }
 
     .param-note {
-        font-size: 6pt;
+        font-size: 5.6pt;
         color: #64748b;
         font-style: italic;
     }
 
     .font-mono {
         font-family: monospace;
-        font-size: 6.2pt;
+        font-size: 5.8pt;
         color: #0f172a;
         font-weight: 700;
     }
 
     .print-table-heading {
-        font-size: 7pt;
+        font-size: 6.4pt;
         font-weight: 800;
         color: #0f172a;
         text-transform: uppercase;
         letter-spacing: 0.02em;
-        margin: 0 0 1.5mm;
-        padding-bottom: 1mm;
+        margin: 0 0 0.8mm;
+        padding-bottom: 0.5mm;
         border-bottom: 1px solid #cbd5e1;
     }
 
@@ -1371,6 +1629,58 @@ input[type="number"] {
         border-radius: 0 !important;
     }
 
+    .print-zn-report .print-params-box {
+        justify-content: space-between;
+    }
+
+    .print-zn-report .profit-loss-statement {
+        margin-top: 1mm !important;
+    }
+
+    .print-zn-report .profit-loss-statement h3 {
+        font-size: 8pt !important;
+        margin: 0 0 0.8mm !important;
+    }
+
+    .print-zn-report .statement-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        border: 1px solid #94a3b8 !important;
+    }
+
+    .print-zn-report .statement-table th,
+    .print-zn-report .statement-table td {
+        padding: 0.8mm 1.4mm !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 7.2pt !important;
+        line-height: 1.05 !important;
+    }
+
+    .print-zn-report .statement-table th {
+        background: #f8fafc !important;
+        color: #334155 !important;
+        font-weight: 800 !important;
+        width: 45% !important;
+    }
+
+    .print-zn-report .statement-table td {
+        font-family: monospace !important;
+        font-weight: 900 !important;
+    }
+
+    .print-zn-report .statement-profit th,
+    .print-zn-report .statement-profit td {
+        background: #dcfce7 !important;
+        color: #065f46 !important;
+    }
+
+    .print-zn-report .statement-loss th,
+    .print-zn-report .statement-loss td,
+    .print-zn-report .loss-cell {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+    }
+
     .table-wrapper {
         border: 1px solid #94a3b8 !important;
         border-radius: 2px !important;
@@ -1379,6 +1689,7 @@ input[type="number"] {
 
     .percent-table {
         width: 100% !important;
+        min-width: 0 !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
         page-break-after: avoid !important;
@@ -1389,52 +1700,52 @@ input[type="number"] {
     .percent-table th {
         background: #f1f5f9 !important;
         color: #0f172a !important;
-        padding: 1.2mm 1mm !important;
+        padding: 0.7mm 0.7mm !important;
         border-bottom: 1px solid #64748b !important;
         font-weight: 700 !important;
-        font-size: 6.5pt !important;
-        line-height: 1.1 !important;
+        font-size: 6pt !important;
+        line-height: 1.02 !important;
         letter-spacing: 0 !important;
         white-space: normal !important;
         overflow-wrap: anywhere !important;
     }
 
     .percent-table td {
-        padding: 1mm 1mm !important;
+        padding: 0.62mm 0.65mm !important;
         border-bottom: 1px solid #e2e8f0 !important;
         color: #0f172a !important;
-        font-size: 7pt !important;
-        line-height: 1.1 !important;
+        font-size: 7.2pt !important;
+        line-height: 1.05 !important;
         vertical-align: middle !important;
         overflow-wrap: anywhere !important;
     }
 
     .percent-table td.amount-cell {
-        font-size: 7pt !important;
-        font-weight: 800 !important;
+        font-size: 7.9pt !important;
+        font-weight: 900 !important;
     }
 
     .pct-badge {
         background: #e0e7ff !important;
         color: #3730a3 !important;
         font-weight: 800 !important;
-        padding: 0.5mm 1mm !important;
-        font-size: 7pt !important;
+        padding: 0.35mm 0.65mm !important;
+        font-size: 6.5pt !important;
         border-radius: 2px !important;
-        line-height: 1.2 !important;
-        min-width: 8mm !important;
+        line-height: 1.05 !important;
+        min-width: 7mm !important;
     }
 
     .purchase-cell {
         color: #be185d !important;
         font-weight: 800 !important;
-        font-size: 7pt !important;
+        font-size: 7.9pt !important;
     }
 
     .profit-cell {
         color: #b45309 !important;
         font-weight: 800 !important;
-        font-size: 6.8pt !important;
+        font-size: 7.9pt !important;
     }
 
     .percent-table tbody tr.row-highlight {
@@ -1444,13 +1755,13 @@ input[type="number"] {
     .percent-table tbody tr.row-highlight td {
         color: #065f46 !important;
         font-weight: 900 !important;
-        font-size: 7.2pt !important;
+        font-size: 7.4pt !important;
     }
 
     .percent-table tbody tr.row-highlight .amount-cell,
     .percent-table tbody tr.row-highlight .purchase-cell,
     .percent-table tbody tr.row-highlight .profit-cell {
-        font-size: 7.2pt !important;
+        font-size: 8pt !important;
         font-weight: 900 !important;
     }
 
@@ -1494,8 +1805,13 @@ input[type="number"] {
     .card-table,
     .table-wrapper,
     .percent-table,
-    .print-only-report {
+    .print-only-report,
+    .print-zn-report {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+        page-break-before: avoid !important;
+        break-before: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
     }
 }
