@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8f6d3">
+<meta name="description" content="Prepare and download a Bhatti Chemicals Industry quotation.">
+<title>Quotation Maker | Bhatti Chemicals Industry</title>
+<style>
+:root{color-scheme:light;--ink:#202723;--muted:#56615a;--line:#dbe2dc;--white:#fff;--green:#d6efa9;--dark:#314823;--bg:#f4f6f4;--radius:16px;font:100%/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+button,input,textarea{font:inherit}
+button,a{touch-action:manipulation}
+button,.button{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px 14px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:hover,.button:hover{background:#f0f5eb}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,textarea:focus{outline:2px solid #597c37;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{width:min(1320px,calc(100% - 64px));margin-inline:auto}
+.site-header{background:#fff;border-bottom:1px solid var(--line)}
+.header-content{min-height:76px;display:flex;align-items:center;gap:13px}
+.brand-mark{width:43px;height:43px;display:grid;place-items:center;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;flex:none}
+.brand-mark img{width:100%;height:100%;object-fit:contain}
+.brand strong,.brand small{display:block}
+.brand small{font-size:.82rem;color:var(--muted)}
+main{padding-block:26px 44px}
+.intro{border:1px solid #d7e8c3;background:linear-gradient(115deg,#eaf7d7,#e3f1d9);border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 28px;margin-bottom:22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,4.8vw,2.45rem);line-height:1.12;letter-spacing:-.046em;margin-bottom:6px}
+.intro p,.subtle{color:var(--muted)}
+.primary{background:#253820;border-color:#253820;color:#fff}
+.primary:hover{background:#38532d}
+.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:22px;align-items:start}
+form{display:grid;gap:14px;min-width:0}
+.card,.preview{background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
+.card{padding:17px 19px}
+.card h2,.preview h2,summary{font-size:1.05rem;font-weight:760;letter-spacing:-.019em}
+.card h2{margin-bottom:12px}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:-7px 0;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);width:7px;height:7px;margin-right:4px;margin-top:-4px}
+details[open] summary{margin-bottom:10px}
+details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 13px}
+label{font-size:.88rem;font-weight:675;display:grid;align-content:start;gap:5px;min-width:0}
+.wide{grid-column:1/-1}
+input,textarea{border:1px solid #cfd8cf;background:#fbfcfb;border-radius:8px;width:100%;min-width:0;min-height:44px;color:var(--ink);padding:9px 10px;font-size:1rem}
+input[type=date]{appearance:none;-webkit-appearance:none;display:block;text-align:left}
+textarea{resize:vertical;display:block}
+::placeholder{color:#67736a}
+.items-head,.item-head,.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.items-head{margin-bottom:10px}
+.items-head h2{margin:0}
+.item{border:1px solid var(--line);border-radius:12px;background:#f7f9f7;padding:12px;margin-bottom:10px}
+.item-head{margin-bottom:8px}
+.item-head h3{font-size:.91rem}
+.item-fields{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:9px}
+.item output{display:block;text-align:right;font-size:.88rem;font-weight:700;margin-top:9px;font-variant-numeric:tabular-nums}
+.remove{background:none;border:0;color:#6a3a37}
+.remove:disabled{opacity:.4;cursor:default}
+.calc{display:grid;grid-template-columns:minmax(85px,110px) 1fr;gap:12px;align-items:start;margin-top:13px}
+.totals{margin:0;font-size:.89rem;display:grid;gap:5px}
+.totals div{display:flex;justify-content:space-between;gap:6px}
+.totals dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.totals .grand{border-top:1px solid var(--line);padding-top:6px;font-weight:800}
+.preview{position:sticky;top:16px;overflow:hidden}
+.preview-head{padding:15px 18px}
+.preview-head p{font-size:.83rem;margin-top:2px}
+.page-count{color:var(--muted);font-size:.81rem;white-space:nowrap}
+.paper-stack{background:#e7ebe7;padding:17px;max-height:min(76vh,1000px);overflow:auto;overscroll-behavior:contain;display:grid;gap:12px}
+.paper-stack canvas{display:block;width:100%;height:auto;background:white;box-shadow:0 2px 8px #18291c23;border-radius:2px}
+.preview-actions{padding:12px 17px;display:flex;gap:8px;flex-wrap:wrap}
+.status{padding:0 17px 12px;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+.status:empty{display:none}
+.mobile-preview{display:none}
+@media(max-width:900px){.wrap{width:calc(100% - 32px)}.layout{gap:14px}.intro{padding:20px}.card{padding-inline:14px}.paper-stack{padding:11px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{position:static}.paper-stack{max-height:none;overflow:visible}.mobile-preview{display:inline-flex}.intro{align-items:stretch;flex-direction:column}.intro-actions{display:flex;gap:8px;flex-wrap:wrap}.intro-actions .primary{flex:1}.preview-head{padding-inline:14px}.header-content{min-height:65px}main{padding-top:16px}}
+@media(max-width:410px){.wrap{width:calc(100% - 22px)}.fields{gap:9px}.fields .stack{grid-column:1/-1}.item-fields{grid-template-columns:1fr 1fr}.item-fields .rate-label{grid-column:1/-1}.calc{grid-template-columns:1fr}.calc label{max-width:110px}.intro{padding:15px}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap header-content">
+  <span class="brand-mark"><img id="company-logo" alt="" src="data:image/webp;base64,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"></span>
+  <div class="brand"><strong>Bhatti Chemicals Industry</strong><small>Quotation maker</small></div>
+</div></header>
+<main class="wrap">
+<section class="intro">
+  <div><h1>Create a quotation</h1><p>Enter the quotation details and download an A4 PDF.</p></div>
+  <div class="intro-actions"><a class="button mobile-preview" href="#preview">Preview</a> <button type="submit" form="quote" class="primary" value="download">Download PDF</button></div>
+</section>
+<div class="layout">
+<form id="quote">
+<section class="card" aria-labelledby="details-title"><h2 id="details-title">Quotation details</h2><div class="fields">
+  <label>Quotation number<input name="number" placeholder="e.g. BCI-101" maxlength="50" required></label>
+  <label>Date<input type="date" name="date" min="1900-01-01" max="9999-12-31" required></label>
+</div></section>
+<details class="card"><summary>Supplier details</summary><div class="fields">
+  <label class="wide">Company name<input name="supplier" value="Bhatti Chemicals Industry" maxlength="100" required></label>
+  <label class="wide">Address<input name="supplierAddress" maxlength="220" value="Kacha Khiali Rd, Mian Sansi, Gujranwala, 52550"></label>
+  <label>Phone<input name="supplierPhone" type="tel" maxlength="45" value="03041462460"></label>
+  <label class="stack">Email<input name="supplierEmail" type="email" maxlength="110" value="info@bhattichemicalsindustry.com.pk"></label>
+  <label>NTN<input name="supplierNTN" maxlength="50"></label>
+</div></details>
+<details class="card" open><summary>Quotation to</summary><div class="fields">
+  <label class="stack">Company name<input name="customer" required placeholder="Recipient company" maxlength="140"></label>
+  <label class="stack">Attention<input name="attention" placeholder="Name and designation" maxlength="100"></label>
+  <label class="wide">Mailing address<input name="mailing" maxlength="220"></label>
+  <label class="wide">Factory address<input name="factory" maxlength="220"></label>
+  <label>Mobile / contact<input name="mobile" type="tel" maxlength="45"></label>
+  <label class="stack">Email<input name="email" type="email" maxlength="110"></label>
+  <label>NTN<input name="ntn" maxlength="50"></label>
+</div></details>
+<section class="card" aria-labelledby="items-title">
+<div class="items-head"><h2 id="items-title">Line items</h2><button type="button" id="add-item">+ Add item</button></div>
+<div id="items"></div>
+<div class="calc"><label>GST (%)<input name="gst" type="number" inputmode="decimal" min="0" max="100" step=".01" value="18" required></label>
+<dl class="totals"><div><dt>Subtotal (excl. GST)</dt><dd id="subtotal">PKR 0.00</dd></div><div><dt>GST amount</dt><dd id="tax">PKR 0.00</dd></div><div class="grand"><dt>Total (incl. GST)</dt><dd id="total">PKR 0.00</dd></div></dl></div>
+</section>
+<details class="card"><summary>Terms &amp; signatures</summary><div class="fields">
+  <label class="wide">Introduction<textarea name="intro" rows="3" maxlength="1200">Dear Sir, we are pleased to submit our quotation for the supply of the following chemical product as per your requirement:</textarea></label>
+  <label class="wide">Terms &amp; remarks<textarea name="terms" rows="3" maxlength="3200">Quoted rates exclude General Sales Tax (GST).
+GST is calculated using the rate shown in this quotation.</textarea></label>
+  <label class="stack">Prepared by<input name="prepared" maxlength="110" placeholder="Defaults to supplier name"></label>
+  <label class="stack">Authorized signatory<input name="signature" value="Stamp &amp; Signature" maxlength="110"></label>
+</div></details>
+</form>
+<aside class="preview" id="preview" aria-labelledby="preview-title">
+<div class="preview-head"><div><h2 id="preview-title">Live preview</h2><p class="subtle">A4 quotation · PKR</p></div><span class="page-count" id="page-count"></span></div>
+<div class="paper-stack" id="pages"></div>
+<div class="preview-actions">
+  <button type="submit" form="quote" class="primary" value="download">Download PDF</button>
+  <button type="submit" form="quote" value="share" id="share-pdf" hidden>Share PDF</button>
+  <button type="submit" form="quote" value="open">Open PDF</button>
+</div>
+<p class="status" id="status" role="status"></p>
+</aside>
+</div>
+</main>
+<template id="item-template">
+<section class="item">
+  <div class="item-head"><h3></h3><button type="button" class="remove">Remove</button></div>
+  <div class="item-fields">
+    <label class="wide">Item description<textarea data-key="description" rows="2" maxlength="330" required placeholder="Product and packing details"></textarea></label>
+    <label>Quantity<input data-key="quantity" type="number" inputmode="decimal" min=".001" max="99999.999" step=".001" required></label>
+    <label>Unit<input data-key="unit" maxlength="24" placeholder="e.g. Bags"></label>
+    <label class="rate-label">Unit rate (PKR)<input data-key="rate" type="number" inputmode="decimal" min="0" max="999999.99" step=".01" required></label>
+  </div>
+  <output></output>
+</section>
+</template>
+<script>
+"use strict";
+
+const logo = document.querySelector("#company-logo");
+const form = document.querySelector("#quote");
+const items = document.querySelector("#items");
+const pages = document.querySelector("#pages");
+const status = document.querySelector("#status");
+const itemTemplate = document.querySelector("#item-template");
+const addButton = document.querySelector("#add-item");
+const money = new Intl.NumberFormat("en-PK", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const localDate = new Date();
+let frame;
+
+function field(name) {
+  return form.elements.namedItem(name).value.trim();
+}
+function addItem(values = {}) {
+  const row = itemTemplate.content.firstElementChild.cloneNode(true);
+  for (const input of row.querySelectorAll("[data-key]")) input.value = values[input.dataset.key] ?? "";
+  items.append(row);
+  labelItems();
+  return row;
+}
+function labelItems() {
+  [...items.children].forEach((row, index) => {
+    row.querySelector("h3").textContent = "Item " + (index + 1);
+    const button = row.querySelector(".remove");
+    button.disabled = items.children.length === 1;
+    button.setAttribute("aria-label", "Remove item " + (index + 1));
+  });
+  addButton.disabled = items.children.length >= 100;
+}
+function quoteData() {
+  const rows = [...items.children].map(row => {
+    const values = Object.fromEntries([...row.querySelectorAll("[data-key]")].map(input => [input.dataset.key, input.value.trim()]));
+    const quantity = Math.round(Math.min(99999.999, Math.max(0, Number(values.quantity) || 0)) * 1000);
+    const rate = Math.round(Math.min(999999.99, Math.max(0, Number(values.rate) || 0)) * 100);
+    const amount = Number((BigInt(quantity) * BigInt(rate) + 500n) / 1000n);
+    row.querySelector("output").textContent = "Line total " + formatMoney(amount);
+    return {...values, rate, amount};
+  });
+  const subtotal = rows.reduce((sum, row) => sum + row.amount, 0);
+  const gst = Math.min(100, Math.max(0, Number(field("gst")) || 0));
+  const tax = Number((BigInt(subtotal) * BigInt(Math.round(gst * 100)) + 5000n) / 10000n);
+  const total = subtotal + tax;
+  for (const [id, cents] of Object.entries({subtotal, tax, total})) {
+    document.getElementById(id).textContent = formatMoney(cents);
+  }
+  const names = ["number","date","supplier","supplierAddress","supplierPhone","supplierEmail","supplierNTN","customer","attention","mailing","factory","mobile","email","ntn","intro","terms","prepared","signature"];
+  return {...Object.fromEntries(names.map(name => [name, field(name)])), rows, subtotal, gst, tax, total};
+}
+function formatMoney(cents) {
+  return "PKR " + money.format(cents / 100);
+}
+function showDate(value) {
+  if (!value) return "—";
+  const [year, month, day] = value.split("-");
+  return day + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(month) - 1] + " " + year;
+}
+
+const PAGE_WIDTH = 794;
+const PAGE_HEIGHT = 1123;
+const MARGIN = 43;
+const RIGHT = PAGE_WIDTH - MARGIN;
+const CONTENT_BOTTOM = 1045;
+const ink = "#222b23";
+const muted = "#526156";
+const line = "#d6dfd5";
+const pale = "#e5f3d1";
+
+function renderQuotation(data) {
+  const result = [];
+  let context, y;
+  function font(size, bold = false) {
+    context.font = (bold ? "700 " : "400 ") + size + "px system-ui, sans-serif";
+  }
+  function text(value, x, baseline, size = 14, bold = false, color = ink, align = "left") {
+    font(size, bold);
+    context.fillStyle = color;
+    context.textAlign = align;
+    context.fillText(value, x, baseline);
+  }
+  function rect(x, top, width, height, color) {
+    context.fillStyle = color;
+    context.fillRect(x, top, width, height);
+  }
+  function wrap(value, width, size, bold = false) {
+    font(size, bold);
+    return value.split(/\r?\n/).flatMap(paragraph => {
+      const lines = [];
+      let current = "";
+      for (const word of paragraph.split(/\s+/)) {
+        const combined = current ? current + " " + word : word;
+        if (context.measureText(combined).width <= width) {
+          current = combined;
+          continue;
+        }
+        if (current) lines.push(current);
+        current = "";
+        let part = "";
+        for (const character of word) {
+          if (part && context.measureText(part + character).width > width) {
+            lines.push(part);
+            part = "";
+          }
+          part += character;
+        }
+        current = part;
+      }
+      lines.push(current);
+      return lines;
+    });
+  }
+  function newPage() {
+    const canvas = document.createElement("canvas");
+    const scale = 1.65;
+    canvas.width = Math.round(PAGE_WIDTH * scale);
+    canvas.height = Math.round(PAGE_HEIGHT * scale);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "Quotation preview, page " + (result.length + 1));
+    context = canvas.getContext("2d", {alpha:false});
+    context.scale(canvas.width / PAGE_WIDTH, canvas.height / PAGE_HEIGHT);
+    rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, "#ffffff");
+    rect(0, 0, PAGE_WIDTH, 12, "#a6ce6f");
+    result.push(canvas);
+    y = MARGIN;
+    if (result.length > 1) {
+      text("QUOTATION", MARGIN, y + 13, 16, true);
+      const reference = wrap(data.number || "—", 480, 13)[0];
+      text(reference, RIGHT, y + 13, 13, false, muted, "right");
+      rect(MARGIN, y + 27, RIGHT - MARGIN, 1, line);
+      y += 48;
+    }
+  }
+  function ensure(height) {
+    if (y + height > CONTENT_BOTTOM) newPage();
+  }
+  function paragraph(value, size = 14, bold = false) {
+    if (!value) return;
+    for (const segment of wrap(value, RIGHT - MARGIN, size, bold)) {
+      ensure(20);
+      text(segment, MARGIN, y + 15, size, bold);
+      y += 20;
+    }
+  }
+
+  newPage();
+  const symbolSize = 65;
+  if (logo.complete && logo.naturalWidth) {
+    const ratio = Math.min(symbolSize / logo.naturalWidth, symbolSize / logo.naturalHeight);
+    const width = logo.naturalWidth * ratio;
+    const height = logo.naturalHeight * ratio;
+    context.drawImage(logo, MARGIN + (symbolSize - width) / 2, y + (symbolSize - height) / 2, width, height);
+  }
+  const companyX = MARGIN + symbolSize + 16;
+  const contactWidth = 300;
+  const companyWidth = RIGHT - contactWidth - 24 - companyX;
+  const supplier = data.supplier || "Supplier name";
+  const displaySupplier = supplier.replace(/^Bhatti Chemicals\s+Industry$/i, "Bhatti Chemicals\nIndustry");
+  const companyLines = wrap(displaySupplier, companyWidth, 22, true);
+  const centerIndustry = /^Bhatti Chemicals\s+Industry$/i.test(supplier);
+  let companyY = (companyLines.length === 1 && !data.supplierNTN ? y + 40 : y + 20) + 6;
+  for (const [index, segment] of companyLines.entries()) {
+    const centerX = companyX + context.measureText(companyLines[0]).width / 2;
+    text(segment, centerIndustry && index === 1 ? centerX : companyX, companyY, 22, true, ink, centerIndustry && index === 1 ? "center" : "left");
+    companyY += 25;
+  }
+  if (data.supplierNTN) {
+    for (const segment of wrap("NTN: " + data.supplierNTN, companyWidth, 13)) {
+      text(segment, companyX, companyY, 13, false, muted);
+      companyY += 18;
+    }
+  }
+  let contactY = y + 15;
+  const contactLines = [
+    data.supplierPhone && "Phone: " + data.supplierPhone,
+    data.supplierEmail && "Email: " + data.supplierEmail,
+    data.supplierAddress && "Address: " + data.supplierAddress
+  ].filter(Boolean);
+  for (const entry of contactLines) {
+    for (const segment of wrap(entry, contactWidth, 13)) {
+      text(segment, RIGHT, contactY, 13, false, muted, "right");
+      contactY += 18;
+    }
+  }
+  y = Math.max(y + symbolSize, companyY, contactY) + 23;
+  const references = wrap("Quotation no.  " + (data.number || "—"), 290, 13);
+  const bandHeight = Math.max(68, 34 + references.length * 17);
+  rect(MARGIN, y, RIGHT - MARGIN, bandHeight, pale);
+  text("QUOTATION", MARGIN + 15, y + 42, 28, true);
+  references.forEach((segment, index) => text(segment, RIGHT - 14, y + 23 + index * 17, 13, false, ink, "right"));
+  text("Date  " + showDate(data.date), RIGHT - 14, y + 23 + references.length * 17, 13, false, ink, "right");
+  y += bandHeight + 20;
+
+  const customerLines = [
+    ["Company name", data.customer || "Recipient company"],
+    ["Attention", data.attention],
+    ["Mailing address", data.mailing],
+    ["Factory address", data.factory],
+    ["Mobile / contact", data.mobile],
+    ["Email", data.email],
+    ["NTN", data.ntn]
+  ].filter(([,value]) => value);
+  const customerLabelWidth = 160;
+  const wrappedCustomer = customerLines.map(([label, value]) => [label, wrap(value, RIGHT - MARGIN - customerLabelWidth - 30, 14)]);
+  const customerHeight = 44 + wrappedCustomer.reduce((height, [, lines]) => height + 20 * lines.length, 0);
+  ensure(customerHeight);
+  rect(MARGIN, y, RIGHT - MARGIN, customerHeight, "#f2f5f2");
+  text("QUOTATION TO", MARGIN + 14, y + 23, 13, true, "#395228");
+  y += 32;
+  for (const [label, segments] of wrappedCustomer) {
+    text(label, MARGIN + 14, y + 13, 13, true, muted);
+    for (const segment of segments) {
+      text(segment, MARGIN + customerLabelWidth, y + 13);
+      y += 20;
+    }
+  }
+  y += 27;
+  paragraph(data.intro);
+  y += 12;
+
+  const descriptionX = MARGIN + 41;
+  const quantityX = MARGIN + 374;
+  const rateRight = MARGIN + 561;
+  function tableHeader() {
+    rect(MARGIN, y, RIGHT - MARGIN, 36, pale);
+    text("Sr.", MARGIN + 9, y + 23, 12, true);
+    text("Item description", descriptionX, y + 23, 12, true);
+    text("Quantity", quantityX, y + 23, 12, true);
+    text("Unit rate (PKR)", rateRight, y + 23, 12, true, ink, "right");
+    text("Total amount (PKR)", RIGHT - 10, y + 23, 12, true, ink, "right");
+    y += 36;
+  }
+  for (const [index, row] of data.rows.entries()) {
+    const description = wrap(row.description || "Item description", quantityX - descriptionX - 13, 14);
+    const amount = Number(row.quantity);
+    const displayed = row.quantity && Number.isFinite(amount) ? Math.min(99999.999, Math.max(0, amount)).toString() : "—";
+    const quantity = wrap([displayed, row.unit].filter(Boolean).join(" "), 87, 13);
+    // Keep ordinary rows intact. Split long descriptions across pages.
+    const maxLines = 46;
+    for (let offset = 0; offset < description.length; offset += maxLines) {
+      const first = offset === 0;
+      const segments = description.slice(offset, offset + maxLines);
+      const height = Math.max(42, 15 + Math.max(segments.length, first ? quantity.length : 0) * 18);
+      const needsHeader = index === 0 && first;
+      if (y + height + (needsHeader ? 36 : 0) > CONTENT_BOTTOM) {
+        newPage();
+        tableHeader();
+      } else if (needsHeader) {
+        tableHeader();
+      }
+      if (index % 2 === 1) rect(MARGIN, y, RIGHT - MARGIN, height, "#f7f9f7");
+      const baseline = y + 23;
+      text(String(index + 1), MARGIN + 9, baseline, 13);
+      segments.forEach((segment, i) => text(segment, descriptionX, baseline + i * 18));
+      if (first) {
+        quantity.forEach((segment, i) => text(segment, quantityX, baseline + i * 18, 13));
+        text(money.format(row.rate / 100), rateRight, baseline, 13, false, ink, "right");
+        text(money.format(row.amount / 100), RIGHT - 10, baseline, 13, true, ink, "right");
+      }
+      y += height;
+      rect(MARGIN, y - 1, RIGHT - MARGIN, 1, line);
+    }
+  }
+
+  ensure(124);
+  y += 14;
+  const totalsX = RIGHT - 375;
+  const totals = [["Subtotal (excl. GST)", data.subtotal], ["GST @ " + data.gst + "%", data.tax], ["Total value (incl. GST)", data.total]];
+  totals.forEach(([label, amount], index) => {
+    const grand = index === totals.length - 1;
+    rect(totalsX, y, RIGHT - totalsX, 32, grand ? pale : "#f2f5f2");
+    text(label, totalsX + 12, y + 21, 13, grand);
+    text(formatMoney(amount), RIGHT - 10, y + 21, 14, grand, ink, "right");
+    y += 32;
+  });
+  y += 18;
+  if (data.terms) {
+    ensure(45);
+    paragraph("Terms & Remarks", 15, true);
+    paragraph(data.terms);
+    y += 15;
+  }
+
+  const signWidth = 240;
+  const prepared = wrap(data.prepared || supplier, signWidth, 13);
+  const authorized = wrap(data.signature || "Stamp & Signature", signWidth, 13);
+  ensure(84 + Math.max(prepared.length, authorized.length) * 18);
+  y += 48;
+  const signatureX = RIGHT - signWidth;
+  rect(MARGIN, y, signWidth, 1, line);
+  rect(signatureX, y, signWidth, 1, line);
+  text("Prepared By", MARGIN, y + 19, 13, true);
+  text("Authorized Signatory", signatureX, y + 19, 13, true);
+  prepared.forEach((segment, i) => text(segment, MARGIN, y + 38 + i * 18, 13, false, muted));
+  authorized.forEach((segment, i) => text(segment, signatureX, y + 38 + i * 18, 13, false, muted));
+
+  result.forEach((canvas, index) => {
+    context = canvas.getContext("2d", {alpha:false});
+    rect(MARGIN, PAGE_HEIGHT - 54, RIGHT - MARGIN, 1, line);
+    const footer = wrap(supplier + " — Quotation", 550, 11)[0];
+    text(footer, MARGIN, PAGE_HEIGHT - 33, 11, false, muted);
+    text("Page " + (index + 1) + " of " + result.length, RIGHT, PAGE_HEIGHT - 33, 11, false, muted, "right");
+  });
+  return result;
+}
+
+// Assemble a standard A4 PDF with one high-resolution image per page.
+function makePdf(canvases) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let bytes = 0;
+  function append(value) {
+    const chunk = typeof value === "string" ? encoder.encode(value) : value;
+    chunks.push(chunk);
+    bytes += chunk.length;
+  }
+  function object(id, body, stream) {
+    offsets[id] = bytes;
+    append(id + " 0 obj\n" + body);
+    if (stream) {
+      append("\nstream\n");
+      append(stream);
+      append("\nendstream");
+    }
+    append("\nendobj\n");
+  }
+  append("%PDF-1.4\n");
+  append(Uint8Array.of(37, 226, 227, 207, 211, 10));
+  object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  const kids = canvases.map((_, index) => (3 + index * 3) + " 0 R");
+  object(2, "<< /Type /Pages /Count " + kids.length + " /Kids [" + kids.join(" ") + "] >>");
+  canvases.forEach((canvas, index) => {
+    const page = 3 + index * 3;
+    const image = page + 1;
+    const stream = page + 2;
+    const jpeg = Uint8Array.from(atob(canvas.toDataURL("image/jpeg", .92).split(",")[1]), ch => ch.charCodeAt(0));
+    object(page, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Quote " + image + " 0 R >> >> /Contents " + stream + " 0 R >>");
+    object(image, "<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>", jpeg);
+    const draw = encoder.encode("q\n595.28 0 0 841.89 0 0 cm\n/Quote Do\nQ\n");
+    object(stream, "<< /Length " + draw.length + " >>", draw);
+  });
+  const xref = bytes;
+  append("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  offsets.slice(1).forEach(offset => append(String(offset).padStart(10, "0") + " 00000 n \n"));
+  append("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(chunks, {type:"application/pdf"});
+}
+
+function refreshPreview() {
+  cancelAnimationFrame(frame);
+  const canvases = renderQuotation(quoteData());
+  pages.replaceChildren(...canvases);
+  document.querySelector("#page-count").textContent = canvases.length + (canvases.length === 1 ? " page" : " pages");
+  return canvases;
+}
+function schedulePreview() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(refreshPreview);
+}
+function saveOrOpen(file, open) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  if (!open) link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+function supportsFileShare(file) {
+  return Boolean(navigator.share && navigator.canShare && navigator.canShare({files:[file]}));
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const required = [...form.querySelectorAll("[required]")].find(input => !input.value.trim());
+  if (required) {
+    required.setCustomValidity("Please enter a value.");
+    required.reportValidity();
+    return;
+  }
+  const action = event.submitter?.value ?? "download";
+  try {
+    const pdf = makePdf(refreshPreview());
+    const number = field("number").replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "");
+    const file = new File([pdf], "Quotation-" + (number || field("date")) + ".pdf", {type:pdf.type});
+    if (action === "share" && supportsFileShare(file)) {
+      await navigator.share({files:[file], title:"Quotation"});
+      status.textContent = "";
+      return;
+    }
+    saveOrOpen(file, action === "open");
+    status.textContent = action === "open"
+      ? "In the PDF viewer, use your browser’s save or share menu."
+      : "If the download doesn’t start, use Open PDF to save it.";
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    status.textContent = "The PDF action didn’t finish. Try Download PDF or Open PDF.";
+    console.error(error);
+  }
+});
+form.addEventListener("invalid", event => {
+  const section = event.target.closest("details");
+  if (section) section.open = true;
+}, true);
+form.addEventListener("input", event => {
+  event.target.setCustomValidity("");
+  status.textContent = "";
+  schedulePreview();
+});
+addButton.addEventListener("click", () => {
+  addItem().querySelector("textarea").focus();
+  schedulePreview();
+});
+items.addEventListener("click", event => {
+  const remove = event.target.closest(".remove");
+  if (!remove || items.children.length === 1) return;
+  const row = remove.closest(".item");
+  const nextFocus = row.nextElementSibling?.querySelector("textarea") ?? addButton;
+  row.remove();
+  labelItems();
+  nextFocus.focus();
+  schedulePreview();
+});
+form.elements.number.value = "BCI-" + (101 + Math.floor(Math.random() * 899));
+form.elements.date.value = [
+  localDate.getFullYear(),
+  String(localDate.getMonth() + 1).padStart(2, "0"),
+  String(localDate.getDate()).padStart(2, "0")
+].join("-");
+addItem({description:"Zinc Oxide — Premium Grade\nStandard Industrial Packing (Per Bag)", quantity:20, unit:"Bags", rate:21000});
+if (typeof File === "function") {
+  document.querySelector("#share-pdf").hidden = !supportsFileShare(new File(["%PDF-1.4"], "Quotation.pdf", {type:"application/pdf"}));
+}
+logo.addEventListener("load", schedulePreview, {once:true});
+refreshPreview();
+</script>
+</body>
+</html>

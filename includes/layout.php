@@ -33,6 +33,12 @@ function layout_header(string $title, string $active = ''): void
                         Calculator
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="btn btn-sm btn-light text-primary d-inline-flex align-items-center gap-1 my-1 my-lg-0 fw-semibold shadow-sm" href="<?= e(base_url('quotationMaker/index.html')) ?>">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                        Quotation Maker
+                    </a>
+                </li>
                 <?php if (App\Auth::check()): ?>
                     <li class="nav-item"><span class="nav-link small opacity-75"><?= e(App\Auth::userName() ?: App\Auth::userEmail()) ?></span></li>
                     <li class="nav-item"><a class="nav-link" href="<?= e(base_url('settings.php')) ?>">Settings</a></li>
