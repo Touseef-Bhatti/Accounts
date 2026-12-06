@@ -22,6 +22,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,textarea:
 .brand-mark{width:43px;height:43px;display:grid;place-items:center;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;flex:none}
 .brand-mark img{width:100%;height:100%;object-fit:contain}
 .brand strong,.brand small{display:block}
+.brand strong{font-family:"Arial Black",Arial,Helvetica,sans-serif;font-size:.95rem;font-weight:900;line-height:1.08;letter-spacing:.025em;text-transform:uppercase}
 .brand small{font-size:.82rem;color:var(--muted)}
 main{padding-block:26px 44px}
 .intro{border:1px solid #d7e8c3;background:linear-gradient(115deg,#eaf7d7,#e3f1d9);border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 28px;margin-bottom:22px}
@@ -99,7 +100,7 @@ textarea{resize:vertical;display:block}
   <label class="wide">Address<input name="supplierAddress" maxlength="220" value="Kacha Khiali Rd, Mian Sansi, Gujranwala, 52550"></label>
   <label>Phone<input name="supplierPhone" type="tel" maxlength="45" value="03041462460"></label>
   <label class="stack">Email<input name="supplierEmail" type="email" maxlength="110" value="info@bhattichemicalsindustry.com.pk"></label>
-  <label>NTN<input name="supplierNTN" maxlength="50"></label>
+  <label>NTN<input name="supplierNTN" maxlength="50" value="5214973-4"></label>
 </div></details>
 <details class="card" open><summary>Quotation to</summary><div class="fields">
   <label class="stack">Company name<input name="customer" required placeholder="Recipient company" maxlength="140"></label>
@@ -222,11 +223,11 @@ const pale = "#e5f3d1";
 function renderQuotation(data) {
   const result = [];
   let context, y;
-  function font(size, bold = false) {
-    context.font = (bold ? "700 " : "400 ") + size + "px system-ui, sans-serif";
+  function font(size, bold = false, family = "system-ui, sans-serif") {
+    context.font = (bold ? "700 " : "400 ") + size + "px " + family;
   }
-  function text(value, x, baseline, size = 14, bold = false, color = ink, align = "left") {
-    font(size, bold);
+  function text(value, x, baseline, size = 14, bold = false, color = ink, align = "left", family = "system-ui, sans-serif") {
+    font(size, bold, family);
     context.fillStyle = color;
     context.textAlign = align;
     context.fillText(value, x, baseline);
@@ -235,8 +236,8 @@ function renderQuotation(data) {
     context.fillStyle = color;
     context.fillRect(x, top, width, height);
   }
-  function wrap(value, width, size, bold = false) {
-    font(size, bold);
+  function wrap(value, width, size, bold = false, family = "system-ui, sans-serif") {
+    font(size, bold, family);
     return value.split(/\r?\n/).flatMap(paragraph => {
       const lines = [];
       let current = "";
@@ -307,14 +308,16 @@ function renderQuotation(data) {
   const contactWidth = 300;
   const companyWidth = RIGHT - contactWidth - 24 - companyX;
   const supplier = data.supplier || "Supplier name";
-  const displaySupplier = supplier.replace(/^Bhatti Chemicals\s+Industry$/i, "Bhatti Chemicals\nIndustry");
-  const companyLines = wrap(displaySupplier, companyWidth, 22, true);
+  const companyFontFamily = "Arial Black, Arial, Helvetica, sans-serif";
+  const companyFontSize = 24;
+  const displaySupplier = supplier.replace(/^Bhatti Chemicals\s+Industry$/i, "BHATTI CHEMICALS\nINDUSTRY");
+  const companyLines = wrap(displaySupplier, companyWidth, companyFontSize, true, companyFontFamily);
   const centerIndustry = /^Bhatti Chemicals\s+Industry$/i.test(supplier);
   let companyY = (companyLines.length === 1 && !data.supplierNTN ? y + 40 : y + 20) + 6;
   for (const [index, segment] of companyLines.entries()) {
     const centerX = companyX + context.measureText(companyLines[0]).width / 2;
-    text(segment, centerIndustry && index === 1 ? centerX : companyX, companyY, 22, true, ink, centerIndustry && index === 1 ? "center" : "left");
-    companyY += 25;
+    text(segment, centerIndustry && index === 1 ? centerX : companyX, companyY, companyFontSize, true, ink, centerIndustry && index === 1 ? "center" : "left", companyFontFamily);
+    companyY += 27;
   }
   if (data.supplierNTN) {
     for (const segment of wrap("NTN: " + data.supplierNTN, companyWidth, 13)) {
