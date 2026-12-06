@@ -265,7 +265,8 @@ function renderQuotation(data) {
   }
   function newPage() {
     const canvas = document.createElement("canvas");
-    const scale = 1.65;
+    // Render at 300 DPI for sharp print and zoom quality (A4 is 210 × 297 mm).
+    const scale = 3.125;
     canvas.width = Math.round(PAGE_WIDTH * scale);
     canvas.height = Math.round(PAGE_HEIGHT * scale);
     canvas.setAttribute("role", "img");
@@ -459,8 +460,30 @@ function renderQuotation(data) {
   return result;
 }
 
-// Assemble a standard A4 PDF with one high-resolution image per page.
-function makePdf(canvases) {
+// Compress RGB rows with PNG predictor data for a lossless PDF image.
+async function encodePngStyleImage(canvas) {
+  const {width, height} = canvas;
+  const rgba = canvas.getContext("2d", {alpha:false}).getImageData(0, 0, width, height).data;
+  const rowLength = width * 3 + 1;
+  const rows = new Uint8Array(rowLength * height);
+  for (let y = 0; y < height; y++) {
+    const row = y * rowLength;
+    const source = y * width * 4;
+    rows[row] = 0; // PNG filter: None
+    for (let x = 0; x < width; x++) {
+      const pixel = source + x * 4;
+      const target = row + 1 + x * 3;
+      rows[target] = rgba[pixel];
+      rows[target + 1] = rgba[pixel + 1];
+      rows[target + 2] = rgba[pixel + 2];
+    }
+  }
+  const compressed = new Blob([rows]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(compressed).arrayBuffer());
+}
+
+// Assemble a standard A4 PDF with one lossless, high-resolution image per page.
+async function makePdf(canvases) {
   const encoder = new TextEncoder();
   const chunks = [];
   const offsets = [0];
@@ -485,16 +508,16 @@ function makePdf(canvases) {
   object(1, "<< /Type /Catalog /Pages 2 0 R >>");
   const kids = canvases.map((_, index) => (3 + index * 3) + " 0 R");
   object(2, "<< /Type /Pages /Count " + kids.length + " /Kids [" + kids.join(" ") + "] >>");
-  canvases.forEach((canvas, index) => {
+  for (const [index, canvas] of canvases.entries()) {
     const page = 3 + index * 3;
     const image = page + 1;
     const stream = page + 2;
-    const jpeg = Uint8Array.from(atob(canvas.toDataURL("image/jpeg", .92).split(",")[1]), ch => ch.charCodeAt(0));
+    const imageData = await encodePngStyleImage(canvas);
     object(page, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Quote " + image + " 0 R >> >> /Contents " + stream + " 0 R >>");
-    object(image, "<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>", jpeg);
+    object(image, "<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns " + canvas.width + " >> /Length " + imageData.length + " >>", imageData);
     const draw = encoder.encode("q\n595.28 0 0 841.89 0 0 cm\n/Quote Do\nQ\n");
     object(stream, "<< /Length " + draw.length + " >>", draw);
-  });
+  }
   const xref = bytes;
   append("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
   offsets.slice(1).forEach(offset => append(String(offset).padStart(10, "0") + " 00000 n \n"));
@@ -538,7 +561,7 @@ form.addEventListener("submit", async event => {
   }
   const action = event.submitter?.value ?? "download";
   try {
-    const pdf = makePdf(refreshPreview());
+    const pdf = await makePdf(refreshPreview());
     const number = field("number").replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "");
     const file = new File([pdf], "Quotation-" + (number || field("date")) + ".pdf", {type:pdf.type});
     if (action === "share" && supportsFileShare(file)) {
