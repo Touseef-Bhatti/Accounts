@@ -401,7 +401,7 @@
                 })
               };
             },
-            cache: true
+            cache: false
           },
           minimumInputLength: 0
         });

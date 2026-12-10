@@ -6,6 +6,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.desktop
+      no_cache: true
     image: bhatti-accounts-desktop-web:local
     env_file: docker/.env.desktop
     environment:
@@ -22,7 +23,27 @@ services:
       MAIL_ENCRYPTION: ""
     ports:
       - "127.0.0.1:8082:80"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+      - /var/lib/php/sessions:rw,noexec,nosuid,size=16m,uid=33,gid=33,mode=0700
+      - /var/run:rw,noexec,nosuid,size=8m,mode=0755
+      - /var/lock:rw,noexec,nosuid,size=1m,mode=0755
     volumes:
+      - ./api:/var/www/html/api:ro
+      - ./assets:/var/www/html/assets:ro
+      - ./documents:/var/www/html/documents:ro
+      - ./includes:/var/www/html/includes:ro
+      - ./priceCalculator:/var/www/html/priceCalculator:ro
+      - ./quotationMaker:/var/www/html/quotationMaker:ro
+      - ./src:/var/www/html/src:ro
+      - ./templates:/var/www/html/templates:ro
+      - ./.htaccess:/var/www/html/.htaccess:ro
+      - ./admin-settings.php:/var/www/html/admin-settings.php:ro
+      - ./index.php:/var/www/html/index.php:ro
+      - ./install.php:/var/www/html/install.php:ro
+      - ./login.php:/var/www/html/login.php:ro
+      - ./logout.php:/var/www/html/logout.php:ro
+      - ./settings.php:/var/www/html/settings.php:ro
       - uploads:/var/www/html/uploads
       - storage:/var/www/html/storage
     depends_on:
@@ -41,6 +62,9 @@ services:
   db:
     image: mysql:8.0@sha256:d0304ed9fdb64a3f6c7ad11a5fb4f13abfc10e6dfa3f288d652e7320c34df7f9
     env_file: docker/.env.desktop
+    command: ["--tmpdir=/tmp"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
     volumes:
       - db_data:/var/lib/mysql
       - ./docker/desktop-db-user.sql:/docker-entrypoint-initdb.d/10-local-user.sql:ro
@@ -66,6 +90,9 @@ services:
       PMA_USER: bhatti
       PMA_PASSWORD: ""
       UPLOAD_LIMIT: 64M
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /var/lib/php/sessions:rw,noexec,nosuid,size=16m,uid=33,gid=33,mode=0700
     ports:
       - "127.0.0.1:8083:80"
     depends_on:

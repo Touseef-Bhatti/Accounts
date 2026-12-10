@@ -34,7 +34,7 @@ SESSION_LIFETIME=7200
 # Explicit context, file, env file and project prevent ambient Compose overrides.
 $composeArgs = @('--context', 'desktop-linux', 'compose', '--project-name', 'bhatti-accounts-desktop', '--env-file', $desktopEnv, '-f', (Join-Path $projectRoot 'compose.desktop.yml'))
 switch ($Action) {
-    'up' { & docker @composeArgs up -d --build --wait --wait-timeout 240 }
+    'up' { & docker @composeArgs up -d --wait --wait-timeout 240 }
     'stop' { & docker @composeArgs stop }
     'start' { & docker @composeArgs start --wait }
     'status' { & docker @composeArgs ps }

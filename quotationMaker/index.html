@@ -48,6 +48,8 @@ label{font-size:.88rem;font-weight:675;display:grid;align-content:start;gap:5px;
 input,textarea{border:1px solid #cfd8cf;background:#fbfcfb;border-radius:8px;width:100%;min-width:0;min-height:44px;color:var(--ink);padding:9px 10px;font-size:1rem}
 input[type=date]{appearance:none;-webkit-appearance:none;display:block;text-align:left}
 textarea{resize:vertical;display:block}
+.preset-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.preset-buttons button{min-height:34px;padding:5px 10px;font-size:.82rem;font-weight:650}
 ::placeholder{color:#67736a}
 .items-head,.item-head,.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .items-head{margin-bottom:10px}
@@ -101,6 +103,7 @@ textarea{resize:vertical;display:block}
   <label class="wide">Address<input name="supplierAddress" maxlength="220" value="Kacha Khiali Rd, Mian Sansi, Gujranwala, 52550"></label>
   <label>Phone<input name="supplierPhone" type="tel" maxlength="45" value="03041462460"></label>
   <label class="stack">Email<input name="supplierEmail" type="email" maxlength="110" value="info@bhattichemicalsindustry.com.pk"></label>
+  <label>Website<input name="supplierWebsite" type="url" maxlength="140" placeholder="e.g. https://example.com"></label>
   <label>NTN<input name="supplierNTN" maxlength="50" value="5214973-4"></label>
 </div></details>
 <details class="card" open><summary>Quotation to</summary><div class="fields">
@@ -120,8 +123,32 @@ textarea{resize:vertical;display:block}
 </section>
 <details class="card"><summary>Terms &amp; signatures</summary><div class="fields">
   <label class="wide">Introduction<textarea name="intro" rows="3" maxlength="1200">Dear Sir, we are pleased to submit our quotation for the supply of the following chemical product as per your requirement:</textarea></label>
-  <label class="wide">Terms &amp; remarks<textarea name="terms" rows="3" maxlength="3200">Quoted rates exclude General Sales Tax (GST).
-GST is calculated using the rate shown in this quotation.</textarea></label>
+  <label class="wide">Quotation validity
+    <div class="preset-buttons" aria-label="Quotation validity presets">
+      <button type="button" data-fill="validity" data-value="7 days">7 days</button>
+      <button type="button" data-fill="validity" data-value="15 days">15 days</button>
+      <button type="button" data-fill="validity" data-value="30 days">30 days</button>
+    </div>
+    <input name="validity" value="15 days" maxlength="120" aria-label="Quotation validity (editable)">
+  </label>
+  <label class="wide">Payment terms
+    <div class="preset-buttons" aria-label="Payment terms presets">
+      <button type="button" data-fill="paymentTerms" data-value="100% advance payment">100% advance</button>
+      <button type="button" data-fill="paymentTerms" data-value="50% advance; balance before delivery">50% advance</button>
+      <button type="button" data-fill="paymentTerms" data-value="Payment within 30 days of invoice">30 days credit</button>
+    </div>
+    <input name="paymentTerms" value="100% advance payment" maxlength="180" aria-label="Payment terms (editable)">
+  </label>
+  <label class="wide">Delivery
+    <div class="preset-buttons" aria-label="Delivery presets">
+      <button type="button" data-fill="deliveryTerms" data-value="Ex-stock, subject to availability">Ex-stock</button>
+      <button type="button" data-fill="deliveryTerms" data-value="Within 3-5 working days">3-5 working days</button>
+      <button type="button" data-fill="deliveryTerms" data-value="Within 1-2 weeks">1-2 weeks</button>
+    </div>
+    <input name="deliveryTerms" value="Ex-stock, subject to availability" maxlength="180" aria-label="Delivery terms (editable)">
+  </label>
+  <label class="wide">Terms &amp; Remarks<textarea name="terms" rows="5" maxlength="3200">- Packing: As specified for each quoted item.
+- Changes or cancellation: Any changes to a confirmed order must be agreed in writing.</textarea></label>
   <label class="stack">Prepared by<input name="prepared" maxlength="110" placeholder="Defaults to supplier name"></label>
   <label class="stack">Authorized signatory<input name="signature" value="Stamp &amp; Signature" maxlength="110"></label>
 </div></details>
@@ -199,8 +226,14 @@ function quoteData() {
   for (const [id, cents] of Object.entries({subtotal, tax, total})) {
     document.getElementById(id).textContent = formatMoney(cents);
   }
-  const names = ["number","date","supplier","supplierAddress","supplierPhone","supplierEmail","supplierNTN","customer","attention","mailing","factory","mobile","email","ntn","intro","terms","prepared","signature"];
-  return {...Object.fromEntries(names.map(name => [name, field(name)])), rows, subtotal, gst, tax, total};
+  const names = ["number","date","supplier","supplierAddress","supplierPhone","supplierEmail","supplierWebsite","supplierNTN","customer","attention","mailing","factory","mobile","email","ntn","intro","prepared","signature"];
+  const terms = [
+    ["Quotation validity", field("validity")],
+    ["Payment terms", field("paymentTerms")],
+    ["Delivery", field("deliveryTerms")],
+    ["", field("terms")]
+  ].filter(([, value]) => value).map(([heading, value]) => heading ? `${heading}: ${value}` : value).join("\n");
+  return {...Object.fromEntries(names.map(name => [name, field(name)])), terms, rows, subtotal, gst, tax, total};
 }
 function formatMoney(cents) {
   return "PKR " + money.format(cents / 100);
@@ -297,6 +330,34 @@ function renderQuotation(data) {
       y += 20;
     }
   }
+  function termsList(value) {
+    const x = MARGIN + 12;
+    const width = RIGHT - x;
+    for (const rawLine of value.split(/\r?\n/)) {
+      const entry = rawLine.trim().replace(/^[•*-]\s*/, "");
+      if (!entry) continue;
+      const match = entry.match(/^([^:]{1,100}:)\s*(.*)$/);
+      ensure(20);
+      const baseline = y + 15;
+      text("•", MARGIN, baseline, 14, false);
+      if (!match) {
+        const segments = wrap(entry, width, 14);
+        segments.forEach((segment, index) => text(segment, x, baseline + index * 20, 14));
+        y += 20 * segments.length;
+        continue;
+      }
+      const [, heading, details] = match;
+      font(14, true);
+      const detailsX = x + context.measureText(heading + " ").width;
+      const segments = details ? wrap(details, Math.max(80, RIGHT - detailsX), 14) : [];
+      text(heading, x, baseline, 14, true);
+      if (segments.length) {
+        text(segments[0], detailsX, baseline, 14);
+        segments.slice(1).forEach((segment, index) => text(segment, detailsX, baseline + (index + 1) * 20, 14));
+      }
+      y += 20 * Math.max(1, segments.length);
+    }
+  }
 
   newPage();
   const supplier = data.supplier || "Supplier name";
@@ -315,10 +376,11 @@ function renderQuotation(data) {
   }
   let contactY = y + 15;
   const contactLines = [
+    data.supplierNTN && "NTN: " + data.supplierNTN,
     data.supplierPhone && "Phone: " + data.supplierPhone,
     data.supplierEmail && "Email: " + data.supplierEmail,
-    data.supplierAddress && "Address: " + data.supplierAddress,
-    data.supplierNTN && "NTN: " + data.supplierNTN
+    data.supplierWebsite && "Website: " + data.supplierWebsite,
+    data.supplierAddress && "Address: " + data.supplierAddress
   ].filter(Boolean);
   for (const entry of contactLines) {
     for (const segment of wrap(entry, contactWidth, 13)) {
@@ -327,7 +389,7 @@ function renderQuotation(data) {
     }
   }
   y = Math.max(y + logoHeight, contactY) + 23;
-  const references = wrap("Quotation no.  " + (data.number || "—"), 290, 13);
+  const references = wrap("Quotation No.  " + (data.number || "—"), 290, 13);
   const bandHeight = Math.max(68, 34 + references.length * 17);
   rect(MARGIN, y, RIGHT - MARGIN, bandHeight, pale);
   text("QUOTATION", MARGIN + 15, y + 42, 28, true);
@@ -421,7 +483,7 @@ function renderQuotation(data) {
   if (data.terms) {
     ensure(45);
     paragraph("Terms & Remarks", 15, true);
-    paragraph(data.terms);
+    termsList(data.terms);
     y += 15;
   }
 
@@ -433,9 +495,10 @@ function renderQuotation(data) {
   const signatureX = RIGHT - signWidth;
   rect(MARGIN, y, signWidth, 1, line);
   rect(signatureX, y, signWidth, 1, line);
-  text("Prepared By", MARGIN, y + 19, 13, true);
+  text(prepared[0] || "", MARGIN + signWidth / 2, y - 5, 13, false, muted, "center");
+  text("Prepared By", MARGIN, y + 20, 13, true);
   text("Authorized Signatory", signatureX, y + 19, 13, true);
-  prepared.forEach((segment, i) => text(segment, MARGIN, y + 38 + i * 18, 13, false, muted));
+  prepared.slice(1).forEach((segment, i) => text(segment, MARGIN, y + 39 + i * 18, 13, false, muted));
   authorized.forEach((segment, i) => text(segment, signatureX, y + 38 + i * 18, 13, false, muted));
 
   result.forEach((canvas, index) => {
@@ -576,6 +639,14 @@ form.addEventListener("input", event => {
   event.target.setCustomValidity("");
   status.textContent = "";
   schedulePreview();
+});
+form.addEventListener("click", event => {
+  const preset = event.target.closest("[data-fill]");
+  if (!preset) return;
+  const input = form.elements.namedItem(preset.dataset.fill);
+  if (!input) return;
+  input.value = preset.dataset.value;
+  input.dispatchEvent(new Event("input", {bubbles:true}));
 });
 addButton.addEventListener("click", () => {
   addItem().querySelector("textarea").focus();

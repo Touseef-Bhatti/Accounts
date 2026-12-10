@@ -12,8 +12,10 @@ Features: OTP email login, MySQL storage, field suggestions, company logos, PDF 
 ## Docker Desktop (isolated local setup)
 
 Use `powershell -NoProfile -ExecutionPolicy Bypass -File .\docker-desktop.ps1 up`.
-This starts the app, a fresh MySQL database, MailHog, and phpMyAdmin in the
+This starts the app, MySQL, MailHog, and phpMyAdmin in the
 `bhatti-accounts-desktop` project with separate volumes and localhost ports.
+App source files are mounted from the workspace, so code and quotation maker
+edits appear on refresh without rebuilding the web image.
 See [DOCKER-DESKTOP.md](DOCKER-DESKTOP.md) for URLs, credentials, and management commands.
 
 ## Legacy Docker configuration

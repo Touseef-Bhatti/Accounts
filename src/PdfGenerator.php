@@ -73,6 +73,7 @@ class PdfGenerator
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('chroot', dirname(__DIR__));
         $options->set('tempDir', sys_get_temp_dir());
+        $options->set('fontCache', sys_get_temp_dir());
 
         $dompdf = new \Dompdf\Dompdf($options);
         $dompdf->loadHtml(self::wrapHtml($html), 'UTF-8');
