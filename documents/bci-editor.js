@@ -19,7 +19,7 @@ extension.append(extensionTitle, extensionFields);
 form.prepend(extension);
 for (const [key, label] of Object.entries(bciConfig.extraFields)) {
   const wrapper = document.createElement('label');
-  wrapper.className = 'wide';
+  wrapper.className = 'stack';
   wrapper.textContent = label;
   const input = document.createElement(key === 'currency' ? 'select' : key.endsWith('_date') || ['freight','discount','insurance','total_packages','total_gross_kg','total_net_kg','total_cbm'].includes(key) ? 'input' : 'textarea');
   if (input.tagName === 'INPUT') {
@@ -51,11 +51,32 @@ function documentExtras() {
   }
   return extra;
 }
-function renderDocumentDetails(data, paragraph) {
-  for (const [key, value] of Object.entries(data.extra || {})) {
-    if (value && !['currency','freight','discount','insurance'].includes(key)) {
-      paragraph(bciConfig.extraFields[key] + ':', 13, true);
-      paragraph(value, 13);
+function renderDocumentDetails(data, layout) {
+  const entries = Object.entries(bciConfig.extraFields)
+    .filter(([key]) => !['currency','freight','discount','insurance'].includes(key) && String(data.extra?.[key] ?? '').trim())
+    .map(([key, label]) => [label + ':', String(data.extra[key]).trim()]);
+  const gap = 24;
+  const width = (RIGHT - MARGIN - gap) / 2;
+  const lineHeight = 18;
+  for (let index = 0; index < entries.length; index += 2) {
+    const cells = entries.slice(index, index + 2).map(([label,value]) => ({
+      heading: layout.wrap(label, width, 13, true),
+      lines: layout.wrap(value, width, 13)
+    }));
+    const headingHeight = Math.max(...cells.map(cell => cell.heading.length)) * lineHeight;
+    const lineCount = Math.max(...cells.map(cell => cell.lines.length));
+    // Paired cells always share a baseline, including when long values continue on another page.
+    for (let offset = 0; offset < lineCount;) {
+      layout.ensure(headingHeight + lineHeight + 12);
+      const top = layout.getY();
+      const count = Math.max(1, Math.min(lineCount - offset, Math.floor((CONTENT_BOTTOM - top - headingHeight - 12) / lineHeight)));
+      cells.forEach((cell, column) => {
+        const x = MARGIN + column * (width + gap);
+        cell.heading.forEach((line, i) => layout.text(line, x, top + 14 + i * lineHeight, 13, true));
+        cell.lines.slice(offset, offset + count).forEach((line, i) => layout.text(line, x, top + headingHeight + 14 + i * lineHeight, 13));
+      });
+      layout.setY(top + headingHeight + count * lineHeight + 12);
+      offset += count;
     }
   }
 }

@@ -35,7 +35,7 @@ $source = preg_replace_callback('/\b(QUOTATION|Quotation|quotation)\b/', static 
     'QUOTATION'=>strtoupper($title), 'Quotation'=>$title, default=>strtolower($title)
 }, $source);
 $source = str_replace('<script>', '<script>const bciConfig = ' . json_encode($config, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) . ';', $source);
-$source = str_replace('  paragraph(data.intro);', "  paragraph(data.intro);\n  renderDocumentDetails(data, paragraph);", $source);
+$source = str_replace('  paragraph(data.intro);', "  paragraph(data.intro);\n  renderDocumentDetails(data, {wrap, text, ensure, getY: () => y, setY: value => { y = value; }});", $source);
 $source = str_replace('  return {...Object.fromEntries(names.map(name => [name, field(name)])), terms, rows, subtotal, gst, tax, total};', '  return {...Object.fromEntries(names.map(name => [name, field(name)])), terms, rows, subtotal, gst, tax, total, extra: documentExtras()};', $source);
 $source = str_replace('text("' . strtoupper($title) . '", MARGIN + 15, y + 42, 28, true);', 'text(bciConfig.title.toUpperCase(), MARGIN + 15, y + 42, bciConfig.title.length > 16 ? 20 : 28, true);', $source);
 $source = preg_replace('/form\.addEventListener\("submit", async event => \{.*?\n\}\);/s', '', $source, 1);
