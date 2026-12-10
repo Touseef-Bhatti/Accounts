@@ -1,0 +1,6 @@
+<IfModule php_module>
+    <Files "bci-save.php">
+        php_value upload_max_filesize 24M
+        php_value post_max_size 28M
+    </Files>
+</IfModule>

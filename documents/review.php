@@ -18,6 +18,9 @@ if (!$data || empty($data['set'])) {
 }
 
 $set = $data['set'];
+if (($set['account_slug'] ?? '') === 'bhatti-chemicals') {
+    redirect(base_url('documents/create.php?set_id=' . $setId));
+}
 $docType = DocumentRepository::inferDocType($data);
 $docLabel = DocumentRepository::docTypeLabel($docType);
 

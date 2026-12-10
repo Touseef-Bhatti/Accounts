@@ -8,6 +8,17 @@ use PDO;
 
 class AccountRepository
 {
+    public static function supplierDefaults(array $account): array
+    {
+        return [
+            'supplierPhone'=>trim((string)($account['phone'] ?? '')),
+            'supplierEmail'=>trim((string)($account['email'] ?? '')),
+            'supplierAddress'=>trim((string)($account['address'] ?? '')),
+            'supplierNTN'=>trim((string)($account['ntn'] ?? '')),
+            'supplierWebsite'=>'bhattichemicalsindustry.com.pk',
+        ];
+    }
+
     public static function all(): array
     {
         $pdo = Database::connection();

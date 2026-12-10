@@ -40,6 +40,8 @@ if (!$account) {
 
 }
 
+$showQuotationMaker = ($account['slug'] ?? '') === 'bhatti-chemicals';
+
 
 
 $setId = isset($_GET['set_id']) ? (int) $_GET['set_id'] : 0;
@@ -324,6 +326,14 @@ layout_header('Create ' . ($typeLabels[$docType] ?? 'Document') . ' — ' . $acc
 
             <?php endforeach; ?>
 
+            <?php if ($showQuotationMaker): ?>
+            <div class="col-6 col-md">
+                <button type="button" class="doc-type-card btn btn-outline-secondary w-100 py-3" data-quotation-choice aria-pressed="false">
+                    <span class="d-block fw-semibold small">Quotation</span>
+                </button>
+            </div>
+            <?php endif; ?>
+
         </div>
 
     </div>
@@ -332,8 +342,32 @@ layout_header('Create ' . ($typeLabels[$docType] ?? 'Document') . ' — ' . $acc
 
 <?php endif; ?>
 
+<?php if ($showQuotationMaker): ?>
+<style>
+.quotation-maker-frame{display:block;width:100%;height:2100px;border:0;background:#f4f6f4}
+@media(max-width:760px){.quotation-maker-frame{height:3000px}}
+</style>
+<section class="card shadow-sm mb-4" id="quotationMakerPanel" aria-labelledby="quotation-maker-title" hidden>
+    <div class="card-header">
+        <h2 id="quotation-maker-title" class="h5 mb-0">Quotation Maker</h2>
+    </div>
+    <iframe
+        title="Quotation Maker form"
+        src="<?= e(base_url('quotationMaker/index.html')) ?>"
+        loading="lazy"
+        class="quotation-maker-frame"
+    ></iframe>
+</section>
+<?php endif; ?>
 
 
+
+<?php if ($showQuotationMaker): ?>
+<div id="documentFormPanel">
+    <iframe title="<?= e($typeLabels[$docType]) ?> editor" class="quotation-maker-frame" src="<?= e(base_url('documents/bci-editor.php?type=' . urlencode($docType) . ($setId ? '&set_id=' . $setId : ''))) ?>"></iframe>
+</div>
+<?php else: ?>
+<div id="documentFormPanel" class="<?= $showQuotationMaker && $docType === 'draft' ? 'draft-invoice-maker' : '' ?>">
 <form action="<?= e(base_url('documents/save.php')) ?>" method="post" id="docForm" enctype="multipart/form-data">
 
     <?= csrf_field() ?>
@@ -393,8 +427,24 @@ layout_header('Create ' . ($typeLabels[$docType] ?? 'Document') . ' — ' . $acc
     </div>
 
 </form>
+</div>
+<?php endif; ?>
 
 <script>
+const quotationChoice = document.querySelector('[data-quotation-choice]');
+const quotationPanel = document.getElementById('quotationMakerPanel');
+const documentPanel = document.getElementById('documentFormPanel');
+
+quotationChoice?.addEventListener('click', () => {
+    quotationPanel.hidden = false;
+    documentPanel.hidden = true;
+    quotationChoice.classList.add('active', 'border-primary');
+    quotationChoice.setAttribute('aria-pressed', 'true');
+    document.querySelectorAll('.doc-type-card input').forEach(input => {
+        input.closest('.doc-type-card')?.classList.remove('active', 'border-primary');
+    });
+    quotationPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 document.querySelectorAll('.doc-type-card').forEach(card => {
 

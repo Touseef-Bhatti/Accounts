@@ -34,6 +34,14 @@ Enter the application email/password, then open MailHog to retrieve the verifica
 
 The local `bhatti` database user has an empty password, and phpMyAdmin logs in automatically using its [config authentication settings](https://docs.phpmyadmin.net/en/latest/setup.html#docker-environment-variables). MySQL remains internal to this project's network and phpMyAdmin is bound to localhost. The first `up` generates random root and application passwords in the ignored `docker/.env.desktop` file. Keep this file with your local setup; it is excluded from the image. Editing password variables later does not change passwords already stored in MySQL or in the application. The two company accounts are seeded in a fresh database. No existing business records have been imported.
 
+## Bhatti Chemicals Industry documents
+
+All six BCI document types use the live quotation maker source in `quotationMaker/index.html` for their theme, form controls, preview, and PDF encoder. The create page loads `documents/bci-editor.php`; document-specific fields are added by `documents/bci-editor.js`. Bhatti Trader continues to use the export forms.
+
+Save document stores the editable fields and matching PDF together. Download PDF, Open PDF, and Share PDF also save the current version before exporting. Reopen records from the document list to edit them on the same page. Existing BCI records are loaded into the new editor; their original values remain stored until saved. BCI PDF links return the saved preview PDF.
+
+The additive `bci_documents` table stores the editable JSON and PDF, linked to `document_sets` with cascade deletion. Existing document tables are also updated for document lists and search. Include `bci_documents` in database backups. No Docker rebuild is needed for these source changes.
+
 ## Isolation and persistence
 
 All published ports bind to `127.0.0.1`. MySQL and SMTP have no host ports. The accounts application, database, and email service join only `bhatti-accounts-desktop_default`.

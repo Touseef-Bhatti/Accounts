@@ -9,6 +9,19 @@ use App\PdfGenerator;
 
 Auth::requireLogin();
 
+$bciId = (int)($_GET['set_id'] ?? 0);
+$bciData = $bciId ? DocumentRepository::loadFull($bciId) : [];
+if (($bciData['set']['account_slug'] ?? '') === 'bhatti-chemicals') {
+    $bciPdf = \App\BciDocument::pdf($bciId);
+    if (!$bciPdf) redirect(base_url('documents/create.php?set_id=' . $bciId));
+    $bciFilename = preg_replace('/[^a-zA-Z0-9_-]/', '_', $bciData['set']['reference_no']) . '.pdf';
+    header('Content-Type: application/pdf');
+    header('Cache-Control: no-store');
+    header('Content-Disposition: ' . (($_GET['download'] ?? '') === '1' ? 'attachment' : 'inline') . '; filename="' . $bciFilename . '"');
+    echo $bciPdf;
+    exit;
+}
+
 $setId = (int) ($_GET['set_id'] ?? 0);
 $type = $_GET['type'] ?? '';
 $download = isset($_GET['download']) && $_GET['download'] === '1';

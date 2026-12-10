@@ -13,7 +13,7 @@ $showQuantity = count(array_filter($lines, static fn ($row) => isset($row['quant
 $totalColspan = 2 + ($showBags ? 1 : 0) + ($showQuantity ? 1 : 0);
 
 $html = pdf_styles();
-// Watermark for draft invoice
+// Watermark for the original export template (Bhatti Trader).
 $html .= "<div style='position:fixed; top:40%; left:50%; transform:translate(-50%, -50%); font-size:120px; color:rgba(200,200,200,0.3); transform:rotate(-45deg); pointer-events:none;'>DRAFT</div>";
 
 $html .= "<div class='sample-doc invoice-uppercase'>";
